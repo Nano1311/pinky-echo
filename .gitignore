@@ -1,0 +1,6 @@
+# local only: not published
+test-scenes/
+ui-research.html
+__pycache__/
+*.pyc
+.DS_Store
