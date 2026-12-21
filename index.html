@@ -223,6 +223,27 @@ button,input{font:inherit}
 .esub.go .wd.on{color:var(--rose)}
 .esub.go .wd.cur{color:var(--ink);background:var(--face);border-radius:6px;box-shadow:0 0 0 3px var(--face);text-shadow:none}
 .stc .btn{gap:8px}
+.imp{width:100%;max-width:640px;min-width:0;box-sizing:border-box;margin:14px auto 0;text-align:left;justify-self:center}
+.imp .impt{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 2px;white-space:nowrap;overflow:hidden}
+.imp .impt .ik{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.imp .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--pink);animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,122,182,.6)}100%{box-shadow:0 0 0 10px rgba(255,122,182,0)}}
+.imp .impok{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);font-weight:700;margin:0}
+.imp .impok svg{width:18px;height:18px;color:var(--pink);flex:none}
+.pk.scan .th{position:relative;filter:saturate(.6)}
+.pk.scan .scp{position:absolute;right:10px;bottom:10px;font-size:22px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+.pk.scan .stbar{margin-top:6px}
+.pk.new{outline:2px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.imp .dot{animation:none}}
+.stbar{margin-top:12px;width:100%;flex:1 0 100%;display:block}
+.stbar .stt{width:100%}
+.stbar .sth{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.stbar .stp{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}
+.stbar .stt{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.stbar .stt i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--pink);transition:width .6s ease;overflow:hidden}
+.stbar .stt::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);width:40%;animation:stscan 1.4s linear infinite}
+@keyframes stscan{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.stbar .stt::after{animation:none}}
 .ktrack{height:4px;max-width:560px;margin:10px auto 0;background:rgba(255,255,255,.16);border-radius:4px;overflow:hidden}
 .kfill{height:100%;width:0;background:var(--pink);border-radius:4px}
 .eturn{margin:0;text-align:center;font-size:15px;color:var(--muted)}
@@ -241,6 +262,7 @@ button,input{font:inherit}
 .kfb b{display:inline-block;color:var(--text);font-weight:700;font-size:32px;line-height:1}
 .kfb.pop b{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.guess{display:inline-block;margin-left:4px;color:var(--pink);font-size:11px;font-weight:700;opacity:.8}
 .kfb .err{color:var(--rose)}
 [data-state=rec] .kfb{color:var(--text);font-size:19px;font-weight:700}
 .eside{display:grid;gap:16px}
@@ -378,6 +400,7 @@ vi:{
  home:'Về thư viện cảnh',tag:'Lồng tiếng cho cảnh phim YouTube: nghe câu gốc, thu giọng mình từng câu, rồi công chiếu cả cảnh với giọng của cả nhóm.',
  how:['<b>Chọn</b> một cảnh','<b>Nghe</b> câu gốc, <b>thu</b> từng câu','<b>Công chiếu</b> bằng giọng mình'],
  ytPh:'Dán link YouTube để tạo cảnh mới',make:'Tạo cảnh',badUrl:'Link này không phải video YouTube. Thử dán link dạng youtube.com/watch?v=… hoặc youtu.be/…',
+ impK:'Đang quét video',impDone:(n,r)=>`Xong! Cảnh mới đã vào thư viện: ${n} đoạn, ${r} vai. Bấm Lồng tiếng là chơi được.`,impBusy:'Đang quét một video khác, đợi xong rồi dán link mới nhé.',impNew:'Mới',scanning:'Đang quét',
  lib:'Thư viện cảnh',libSub:'Cảnh lưu ngay trong trình duyệt này.',sample:'Cảnh mẫu',libCount:n=>`${n} cảnh`,
  meta:(l,r)=>`${l} câu thoại · ${r} vai`,dub:'Lồng tiếng',edit:'Sửa kịch bản',del:'Xoá',delSure:'Bấm lần nữa để xoá',
  emptyT:'Sân khấu đang chờ cảnh đầu tiên',emptyLib:'Chưa có cảnh nào. Dán link YouTube ở trên để tạo cảnh đầu tiên.',
@@ -415,10 +438,11 @@ vi:{
  pickNone:'Chọn ít nhất một vai có câu để lồng tiếng.',willDub:n=>`Sẽ thu ${n} câu.`,
  premNotePass:'Tiếng gốc chỉ bật ở câu của nhân vật không lồng tiếng.',
  sfxTip:'Tiếng động: ghi vai là SFX và gõ tên tiếng động, ví dụ “tiếng gầm”. Phụ đề có dòng trong ngoặc vuông như [GONG] sẽ tự thành SFX.',
+ guessRole:'?',guessTip:'Máy đoán vai này',gapBtn:'Cắt đoạn: thêm tiếng chưa có chữ',gapAdded:n=>n?`Đã thêm ${n} đoạn tiếng chưa có trong kịch bản (cười, thở, kêu…).`:'Kịch bản đã phủ hết tiếng trong cảnh.',nvHint:'Đoạn không lời: nhại theo tiếng gốc (cười, thở, kêu…).',
  stK:'Tự tạo engsub',stNote:'Trạm xử lý trên máy chị sẽ tải âm thanh video, lấy phụ đề có sẵn của video (không có thì AI tự nghe và viết), tách giọng người khỏi nhạc nền & SFX, rồi căn giờ từng chữ.',
  stBtn:'Tự tạo engsub + tách giọng',stAlign:'Căn giờ từng chữ + tách giọng',stReplace:'Thay bằng kịch bản tự tạo',stReplaceSure:'Bấm lần nữa để thay cả kịch bản',
  stOff:'Trạm xử lý chưa bật. Mở file “Pinky Echo Station.command” trong thư mục PinkyEcho/station, đợi cửa sổ báo sẵn sàng rồi bấm lại.',
- stStep:{queued:'Đang xếp hàng…',download:'Đang tải âm thanh video…',subs:'Đang tìm phụ đề có sẵn…',separate:'Đang tách giọng người khỏi nhạc nền & SFX… (lâu nhất: khoảng 1 phút cho mỗi phút video)',whisper:'Đang nghe và căn giờ từng chữ…',speakers:'Đang đoán ai nói câu nào…'},
+ stStep:{cut:'Đang cắt đoạn: tìm tiếng cười, tiếng thở, tiếng kêu…',queued:'Đang xếp hàng…',download:'Đang tải âm thanh video…',subs:'Đang tìm phụ đề có sẵn…',separate:'Đang tách giọng người khỏi nhạc nền & SFX… (lâu nhất: khoảng 1 phút cho mỗi phút video)',whisper:'Đang nghe và căn giờ từng chữ…',speakers:'Đang đoán ai nói câu nào…'},
  stDone:(n,src)=>`Đã có ${n} câu ${src==='subs'?'lấy từ phụ đề có sẵn của video':'do AI nghe và viết'}, căn giờ từng chữ và tách giọng xong. Soát lại tên vai rồi lưu nhé.`,
  stAligned:n=>`Đã căn giờ từng chữ cho ${n} câu và tách giọng xong.`,stErr:e=>`Trạm xử lý báo lỗi: ${e}`,stReady:'đã tách giọng',roleN:n=>`Vai ${n}`,
  stemOff:'Chưa kết nối được trạm xử lý nên chưa phát được nhạc nền & SFX. Bật trạm rồi vào lại.',
@@ -433,6 +457,7 @@ en:{
  home:'Back to the scene library',tag:'Dub YouTube movie scenes: hear the original line, record your own take line by line, then premiere the whole scene with your group’s voices.',
  how:['<b>Pick</b> a scene','<b>Hear</b> the line, <b>record</b> your take','<b>Premiere</b> with your voices'],
  ytPh:'Paste a YouTube link to make a new scene',make:'Make scene',badUrl:'That is not a YouTube video link. Try youtube.com/watch?v=… or youtu.be/…',
+ impK:'Scanning the video',impDone:(n,r)=>`Done! The new scene is in the library: ${n} lines, ${r} roles. Press Dub it to play.`,impBusy:'Another video is being scanned. Paste the new link when it is done.',impNew:'New',scanning:'Scanning',
  lib:'Scene library',libSub:'Scenes are saved in this browser.',sample:'Sample scene',libCount:n=>`${n} ${n===1?'scene':'scenes'}`,
  meta:(l,r)=>`${l} lines · ${r} roles`,dub:'Dub it',edit:'Edit script',del:'Delete',delSure:'Click again to delete',
  emptyT:'The stage is waiting for its first scene',emptyLib:'No scenes yet. Paste a YouTube link above to make your first one.',
@@ -470,10 +495,11 @@ en:{
  pickNone:'Pick at least one role with lines to dub.',willDub:n=>`${n} ${n===1?'line':'lines'} to record.`,
  premNotePass:'The original audio only plays on lines of characters nobody dubbed.',
  sfxTip:'Sound effects: use the role SFX and type the sound, e.g. “roar”. Subtitle lines in square brackets like [GONG] become SFX automatically.',
+ guessRole:'?',guessTip:'Role guessed by the station',gapBtn:'Cut scene: add unscripted sounds',gapAdded:n=>n?`Added ${n} voice sounds the script missed (laughs, breaths, shouts…).`:'The script already covers every voice sound.',nvHint:'Wordless sound: copy the original (laugh, breath, shout…).',
  stK:'Auto English subtitles',stNote:'The station on your computer downloads the video’s audio, takes the video’s own subtitles (or lets AI listen and write them), splits the voices from the music & SFX, then times every word.',
  stBtn:'Auto subtitles + split voices',stAlign:'Time every word + split voices',stReplace:'Replace with the auto script',stReplaceSure:'Click again to replace the whole script',
  stOff:'The station isn’t running. Open “Pinky Echo Station.command” in the PinkyEcho/station folder, wait until its window says it is ready, then try again.',
- stStep:{queued:'Waiting in line…',download:'Downloading the video’s audio…',subs:'Looking for the video’s own subtitles…',separate:'Splitting the voices from the music & SFX… (the slow part: about 1 minute per minute of video)',whisper:'Listening and timing every word…',speakers:'Guessing who says each line…'},
+ stStep:{cut:'Cutting the scene: finding laughs, breaths, shouts…',queued:'Waiting in line…',download:'Downloading the video’s audio…',subs:'Looking for the video’s own subtitles…',separate:'Splitting the voices from the music & SFX… (the slow part: about 1 minute per minute of video)',whisper:'Listening and timing every word…',speakers:'Guessing who says each line…'},
  stDone:(n,src)=>`${n} lines ${src==='subs'?'from the video’s own subtitles':'written by AI'}, every word timed and voices split. Check the role names, then save.`,
  stAligned:n=>`Every word timed for ${n} lines, and voices split.`,stErr:e=>`The station reported an error: ${e}`,stReady:'voices split',roleN:n=>`Role ${n}`,
  stemOff:'Couldn’t reach the station, so the music & SFX can’t play. Start the station and come back.',
@@ -511,7 +537,7 @@ const rolesOf=p=>[...new Set(p.lines.map(l=>l.r))];
 const ST='http://127.0.0.1:8802',sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function stJson(path,body){const r=await fetch(ST+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 async function stHealth(){try{return (await stJson('/health')).ok}catch(e){return false}}
-async function stRun(vid,onStep){let j=await stJson('/jobs',{vid});while(j.state==='queued'||j.state==='running'){onStep(j.step);await sleep(1000);j=await stJson('/jobs/'+j.id)}if(j.state==='error')throw new Error(j.error);return j.result}
+async function stRun(vid,onStep){let j=await stJson('/jobs',{vid});while(j.state==='queued'||j.state==='running'){onStep(j.step,j.pct,j);await sleep(1000);j=await stJson('/jobs/'+j.id)}if(j.state==='error')throw new Error(j.error);return j.result}
 /* ---------- saved dubs (IndexedDB: meta list + recorded takes) ---------- */
 let dbP;
 const db=()=>dbP??=new Promise((res,rej)=>{const r=indexedDB.open('pinky-echo',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('dubs',{keyPath:'id'});d.createObjectStore('dubAudio',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -566,7 +592,7 @@ function takeLevel(tk,l,S){
   if(tk.lvFor===S&&tk.lvLine===l)return tk.lv;
   const rms=(b,a,z)=>{const d=b.getChannelData(0),sr=b.sampleRate;let q=0,n=0;for(let i=Math.max(0,Math.floor(a*sr)),e=Math.min(d.length,Math.floor(z*sr));i<e;i++){q+=d[i]*d[i];n++}return n?Math.sqrt(q/n):0};
   const o=rms(isSfx(l)?S.bg:S.vo,l.s,l.e),t=rms(tk.buf,l.s-tk.at,l.e-tk.at);
-  tk.lv=o>1e-4&&t>1e-4?clamp(o/t*1.15,.3,3):1.6;tk.lvFor=S;tk.lvLine=l;return tk.lv;
+  tk.lv=o>1e-4&&t>1e-4?clamp(o/t*.9,.3,3):1.3;tk.lvFor=S;tk.lvLine=l;return tk.lv;
 }
 // word timings of a line: from the station, else spread over the line by word length
 function wordsOf(l){
@@ -575,6 +601,9 @@ function wordsOf(l){
   return t.map(x=>{const d=(l.e-l.s)*(x.length+1)/tot,r=[c,c+d];c+=d;return r});
 }
 const isSfx=l=>/^sfx$/i.test(l.r);
+const LEAD=4.5; // seconds of muted video before a line when recording, with a 3-2-1 count of one second each
+const NV='(…)'; // text of a wordless voice sound the station could not name
+const isNV=l=>/^\(.*\)$/.test(l.text.trim()); // (laughs), (gasps), (…): copy the sound, no words
 // which lines get recorded (ix) and which characters keep their original voice (pass)
 function pickSet(){
   P.ix=[];P.pass=[];
@@ -614,7 +643,7 @@ function chunksToTake(chunks){
   return makeTake(buf,at);
 }
 function botTake(l,ri){
-  const sr=actx.sampleRate,from=Math.max(0,l.s-2.5),to=l.e+.8,n=Math.ceil((to-from)*sr),buf=actx.createBuffer(1,n,sr),d=buf.getChannelData(0);
+  const sr=actx.sampleRate,from=Math.max(0,l.s-LEAD),to=l.e+.8,n=Math.ceil((to-from)*sr),buf=actx.createBuffer(1,n,sr),d=buf.getChannelData(0);
   const s=l.s+(Math.random()-.35)*.4,e=l.e+(Math.random()-.5)*.5,base=[300,170,240,330,200,270][ri%6];
   let y=Math.min(s,l.e-.15);do{const len=.1+Math.random()*.12,f=base*(1+(Math.random()-.5)*.35),i0=Math.max(0,Math.floor((y-from)*sr)),i1=Math.min(n,Math.floor((y+len-from)*sr));let ph=0;
     for(let i=i0;i<i1;i++){const p=(i-i0)/(i1-i0);ph+=2*Math.PI*f*(1+.1*Math.sin(p*5))/sr;d[i]+=.22*Math.sin(Math.PI*p)*(Math.sin(ph)+.4*Math.sin(2*ph)+.2*Math.sin(3*ph))}
@@ -691,13 +720,14 @@ async function segment({from,to,muted,takes,onTick,orig}){
   const sched=()=>{stopSrcs();if(!takes||!anchor)return;const vt=vnow();
     const S=P.stem,t0=actx.currentTime+.02,end=to+.5;
     if(S&&end>vt){
-      const BG=1,g=actx.createGain(),b=actx.createBufferSource();g.gain.value=BG;g.connect(master);b.buffer=S.bg;b.connect(g);b.start(t0,vt,end-vt);srcs.push(b);
-      if(P.dubS)(P.ix||[]).forEach(i=>{const l=P.lines[i];if(!isSfx(l)||l.e+.4<vt||l.s>end)return;const a=t0+Math.max(0,l.s-.2-vt),z=t0+Math.max(0,l.e+.3-vt);
-        g.gain.setValueAtTime(BG,a);g.gain.linearRampToValueAtTime(BG*.15,a+.08);g.gain.setValueAtTime(BG*.15,z);g.gain.linearRampToValueAtTime(BG,z+.15)});
+      const BG=1.4,g=actx.createGain(),b=actx.createBufferSource();g.gain.value=BG;g.connect(master);b.buffer=S.bg;b.connect(g);b.start(t0,vt,end-vt);srcs.push(b);
+      (P.ix||[]).forEach(i=>{const l=P.lines[i];if(!(isSfx(l)&&P.dubS||l.b)||l.e+.4<vt||l.s>end)return;const a=t0+Math.max(0,l.s-.2-vt),z=t0+Math.max(0,l.e+.3-vt);
+        g.gain.setValueAtTime(BG,a);g.gain.linearRampToValueAtTime(BG*.4,a+.08);g.gain.setValueAtTime(BG*.4,z);g.gain.linearRampToValueAtTime(BG,z+.15)});
       // the voices stem plays everywhere except where someone dubs: keeps characters nobody dubs,
       // breaths and grunts outside the script, and the SFX the splitter put in with the voices
       const vg=actx.createGain(),vs=actx.createBufferSource();vs.buffer=S.vo;vs.connect(vg);vg.connect(master);vg.gain.value=1;vs.start(t0,vt,end-vt);srcs.push(vs);
-      const win=(P.ix||[]).map(i=>{const l=P.lines[i];return {a:l.s-.2,z:l.e+.3,lo:isSfx(l)?.15:0}}).filter(w=>w.z>vt&&w.a<end).sort((x,y)=>x.a-y.a),mg=[];
+      const dub=new Set(P.ix||[]),keep=P.lines.filter((x,j)=>!dub.has(j)&&!isSfx(x));
+      const win=(P.ix||[]).map(i=>{const l=P.lines[i];let a=l.s-.2,z=l.e+.3;keep.forEach(k=>{if(k.e<=l.s&&k.e>a)a=k.e;if(k.s>=l.e&&k.s<z)z=k.s});return {a,z,lo:isSfx(l)?.4:0}}).filter(w=>w.z>vt&&w.a<end).sort((x,y)=>x.a-y.a),mg=[];
       win.forEach(w=>{const m=mg[mg.length-1];if(m&&w.a<=m.z+.25){m.z=Math.max(m.z,w.z);m.lo=Math.min(m.lo,w.lo)}else mg.push({...w})});
       mg.forEach(w=>{const a=t0+Math.max(0,w.a-vt),z=t0+Math.max(0,w.z-vt);if(w.a<=vt)vg.gain.setValueAtTime(w.lo,t0);else{vg.gain.setValueAtTime(1,a);vg.gain.linearRampToValueAtTime(w.lo,a+.06)}vg.gain.setValueAtTime(w.lo,z);vg.gain.linearRampToValueAtTime(1,z+.12)});
     }
@@ -758,6 +788,7 @@ function lib(){
     <ol class="how">${T('how').map((h,i)=>`<li><i>${i+1}</i><span>${h}</span></li>`).join('')}</ol>
     <form class="addyt" id="addyt"><input id="yturl" type="url" placeholder="${T('ytPh')}" aria-label="${T('ytPh')}" autocomplete="off"><button class="btn" type="submit">${T('make')}</button></form>
     <p class="herr" id="herr" role="alert" hidden></p>
+    <div class="imp" id="imp" aria-live="polite"${IMP?'':' hidden'}></div>
   </section>
   <section class="band" id="dubsec" hidden><div class="wrap">
     <div class="bh"><h2>${T('dubsK')} <span class="chip" id="dubcount"></span></h2><p>${T('dubsSub')}</p></div>
@@ -765,14 +796,43 @@ function lib(){
   </div></section>
   <section class="band"><div class="wrap">
     <div class="bh"><h2>${T('lib')} <span class="chip">${T('libCount',packs.length)}</span></h2><p>${T('libSub')}</p></div>
-    ${packs.length?`<div class="packs">${packs.map((p,i)=>{const sp=p.lines.length?`${fmt(p.lines[0].s)}–${fmt(p.lines[p.lines.length-1].e)}`:'',rs=rolesOf(p),dis=p.lines.length?'':'disabled';return `
-      <article class="pk"><button class="th" data-dub="${i}" ${dis} tabindex="-1" aria-hidden="true" style="background-image:url('https://i.ytimg.com/vi/${esc(p.vid)}/hqdefault.jpg')">${p.sample?`<span class="tag">${T('sample')}</span>`:''}${sp?`<em>${sp}</em>`:''}<i class="pl">${ICON.play}</i></button>
+    ${packs.length||IMP?`<div class="packs">${IMP&&!IMP.done&&!IMP.err?`<article class="pk scan" id="impcard"><div class="th" style="background-image:url('https://i.ytimg.com/vi/${esc(IMP.vid)}/hqdefault.jpg')"><span class="tag">${T('scanning')}</span><b class="scp"></b></div>
+      <div class="bd"><h3 class="sct"></h3><div class="stbar"><div class="sth"><span class="stl"></span></div><div class="stt"><i></i></div></div></div></article>`:''}${packs.map((p,i)=>{const sp=p.lines.length?`${fmt(p.lines[0].s)}–${fmt(p.lines[p.lines.length-1].e)}`:'',rs=rolesOf(p),dis=p.lines.length?'':'disabled';return `
+      <article class="pk${IMP?.done&&IMP.newId===p.id?' new':''}"><button class="th" data-dub="${i}" ${dis} tabindex="-1" aria-hidden="true" style="background-image:url('https://i.ytimg.com/vi/${esc(p.vid)}/hqdefault.jpg')">${p.sample?`<span class="tag">${T('sample')}</span>`:IMP?.done&&IMP.newId===p.id?`<span class="tag">${T('impNew')}</span>`:''}${sp?`<em>${sp}</em>`:''}<i class="pl">${ICON.play}</i></button>
       <div class="bd"><h3>${esc(p.title)}</h3><p class="meta">${T('meta',p.lines.length,rs.length)}${p.st?' · '+T('stReady'):''}</p>
       ${rs.length?`<div class="roles">${rs.slice(0,4).map((r,j)=>`<span><i style="background:${ROLEC[j%6]}"></i>${esc(r)}</span>`).join('')}${rs.length>4?`<span>+${rs.length-4}</span>`:''}</div>`:''}
       <div class="ac"><button class="btn sm" data-dub="${i}" ${dis}>${ICON.mic}${T('dub')}</button><button class="btn ghost sm" data-edit="${i}">${T('edit')}</button><button class="btn warn sm" data-del="${i}">${T('del')}</button></div></div></article>`}).join('')}</div>`:`<div class="empty"><span class="eic">${ICON.mic}</span><h3>${T('emptyT')}</h3><p>${T('emptyLib')}</p></div>`}
     <p class="credit" style="margin-top:24px">${T('credit')}</p>
   </div></section>`;
-  drawDubs();
+  drawDubs();impUI();
+}
+// a YouTube link pasted on Home: the station scans it while the player stays here, then the scene lands in the library
+let IMP=null; // {vid,step,pct,title,err,done,newId,n,roles}
+function impUI(){
+  if(screen!=='lib')return;const box=$('#imp');if(!box)return;
+  if(!IMP){box.hidden=true;return}
+  box.hidden=false;
+  if(IMP.err){box.innerHTML=`<p class="herr">${esc(T('stErr',IMP.err))}</p>`;return}
+  if(IMP.done){box.innerHTML=`<p class="impok">${ICON.mic}${esc(T('impDone',IMP.n,IMP.roles))}</p>`;return}
+  const p=IMP.step==='queued'?0:Math.max(0,Math.min(100,IMP.pct??0)),lbl=T('stStep')[IMP.step]||'…',pt=IMP.step==='queued'?'':p+'%';
+  if(!box.querySelector('.stbar'))box.innerHTML=`<p class="impt"><span class="dot"></span><span class="ik"></span></p><div class="stbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="sth"><span class="stl"></span><b class="stp"></b></div><div class="stt"><i></i></div></div>`;
+  box.querySelector('.ik').textContent=T('impK')+(IMP.title?': '+IMP.title:'');
+  box.querySelector('.stl').textContent=lbl;box.querySelector('.stp').textContent=pt;box.querySelector('i').style.width=p+'%';box.querySelector('.stbar').setAttribute('aria-valuenow',p);
+  const c=$('#impcard');if(c){c.querySelector('.scp').textContent=pt;c.querySelector('.sct').textContent=IMP.title||'YouTube '+IMP.vid;c.querySelector('.stl').textContent=lbl;c.querySelector('i').style.width=p+'%'}
+}
+async function importYT(vid){
+  if(IMP&&!IMP.done&&!IMP.err){const h=$('#herr');h.hidden=false;h.textContent=T('impBusy');return}
+  IMP={vid,step:'queued',pct:0,title:''};$('#yturl').value='';lib();
+  try{
+    const r=await stRun(vid,(s,pc,j)=>{IMP.step=s;IMP.pct=pc;if(j?.title)IMP.title=j.title;impUI()});
+    IMP.step='cut';IMP.pct=99;if(r.title)IMP.title=r.title;impUI();
+    const pk={id:'p'+Date.now().toString(36),vid,title:(IMP.title||'YouTube '+vid).slice(0,60),st:1,
+      lines:r.lines.map(l=>({r:r.speakers?T('roleN',(l.sp||0)+1):T('defRole'),s:l.s,e:l.e,text:l.text,...(l.w?{w:l.w}:{})}))};
+    await cutGaps(pk);
+    packs.unshift({...pk,lines:pk.lines.map(({r,s,e,text,w,g,b})=>({r,s,e,text,...(w?{w}:{}),...(g?{g}:{}),...(b?{b}:{})}))});savePacks();
+    IMP={...IMP,done:true,newId:pk.id,n:pk.lines.length,roles:rolesOf(pk).length};
+  }catch(e){IMP.err=e.message}
+  if(screen==='lib')lib();
 }
 
 /* editor */
@@ -798,7 +858,7 @@ async function editor(pack){
         <p class="ok" id="eok" role="status" hidden></p>
       </div>
       <div class="card stc"><h2 style="margin-bottom:8px">${T('stK')}</h2><p class="hint">${T('stNote')}</p>
-        <div class="tools" style="margin-top:0"><button class="btn sm" id="stgo"></button><button class="tbtn" id="strep" hidden>${T('stReplace')}</button></div>
+        <div class="tools" style="margin-top:0"><button class="btn sm" id="stgo"></button><button class="tbtn" id="strep" hidden>${T('stReplace')}</button><button class="tbtn" id="stcut" hidden>${T('gapBtn')}</button></div>
         <p class="ok" id="stmsg" role="status" hidden></p></div>
       <div class="card"><h2 style="margin-bottom:8px">${T('tools')}</h2>
         <p class="hint">${T('subs')}</p>
@@ -812,21 +872,44 @@ async function editor(pack){
   drawLines();
   await mountYT(P.vid,true);
   if(yt&&!P.title){try{const d=yt.getVideoData();if(d?.title){P.title=d.title;$('#ptitle').value=d.title}}catch(e){}}
+  if(!P.lines.length&&!P.st&&await stHealth()&&screen==='edit')stGo(false);
   const tk=busy;const f=()=>{if(tk!==busy||screen!=='edit')return;const v=$('#vt');if(v&&yt?.getCurrentTime)v.textContent=fmt(yt.getCurrentTime());setCap(yt?.getCurrentTime?.()||0);setTimeout(f,150)};f();
 }
 function drawLines(){
   sortLines(P);
   $('#rlist').innerHTML=[...new Set([...rolesOf(P),'SFX'])].map(r=>`<option value="${esc(r)}">`).join('');
   $('#ecount').textContent=T('nLines',P.lines.length);
-  const g=$('#stgo');if(g&&!g.disabled){g.innerHTML=`${ICON.sfx}${P.lines.length?T('stAlign'):T('stBtn')}`;$('#strep').hidden=!P.lines.length}
-  $('#elines').innerHTML=P.lines.length?P.lines.map((l,i)=>`<li${ED&&ED.ei===i?' class="on"':''}><button class="t" data-pick="${i}"><small style="color:${roleColor(P,l.r)}">${esc(l.r)} · ${fmt(l.s)}–${fmt(l.e)}</small>${esc(l.text)}</button><button class="x" data-rm="${i}" aria-label="${T('del')}">×</button></li>`).join(''):`<li><span class="hint" style="margin:0">${T('noLines')}</span></li>`;
+  const g=$('#stgo');if(g&&!g.disabled){g.innerHTML=`${ICON.sfx}${P.lines.length?T('stAlign'):T('stBtn')}`;$('#strep').hidden=!P.lines.length;$('#stcut').hidden=!(P.lines.length&&P.st)}
+  $('#elines').innerHTML=P.lines.length?P.lines.map((l,i)=>`<li${ED&&ED.ei===i?' class="on"':''}><button class="t" data-pick="${i}"><small style="color:${roleColor(P,l.r)}">${esc(l.r)} · ${fmt(l.s)}–${fmt(l.e)}${l.g?` <span class="guess" title="${T('guessTip')}">${T('guessRole')}</span>`:''}</small>${esc(l.text)}</button><button class="x" data-rm="${i}" aria-label="${T('del')}">×</button></li>`).join(''):`<li><span class="hint" style="margin:0">${T('noLines')}</span></li>`;
+}
+// every voice sound in the scene becomes a line: laughs, gasps and words the subtitles skip
+async function cutGaps(pk){
+  const Q=pk||P;
+  if(!Q.lines.length)return 0;
+  const g=(await stJson('/gaps',{vid:Q.vid,lines:Q.lines.map(({r,s,e,text})=>({r,s,e,text}))})).gaps||[];
+  const talk=Q.lines.filter(l=>!isSfx(l));
+  g.forEach(x=>{
+    const nx=talk.find(l=>l.s>=x.e-.05),pv=[...talk].reverse().find(l=>l.e<=x.s+.05);
+    let r=nx&&nx.s-x.e<.6?nx.r:pv&&x.s-pv.e<.6?pv.r:(!pv||nx&&nx.s-x.e<x.s-pv.e)?nx?.r:pv?.r;
+    Q.lines.push({r:x.r||r||T('defRole'),s:x.s,e:x.e,text:x.text||NV,...(x.sure?{}:{g:1}),...(x.bg?{b:1}:{})})});
+  sortLines(Q);return g.length;
+}
+// live progress while the station scans the video: step name, percentage and a moving bar
+function stProg(step,pc){
+  let b=$('#stbar');
+  if(step==null){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='stbar';b.className='stbar';b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax','100');
+    b.innerHTML='<div class="sth"><span class="stl"></span><b class="stp"></b></div><div class="stt"><i></i></div>';$('#stmsg').before(b);$('#stmsg').hidden=true}
+  const p=Math.max(0,Math.min(100,pc??0));
+  b.querySelector('.stl').textContent=T('stStep')[step]||'…';b.querySelector('.stp').textContent=step==='queued'?'':p+'%';
+  b.querySelector('i').style.width=(step==='queued'?0:p)+'%';b.setAttribute('aria-valuenow',p);
 }
 async function stGo(replace){
   const m=$('#stmsg'),show=t=>{m.hidden=false;m.textContent=t},bt=['stgo','strep'].map(id=>$('#'+id));
   if(!await stHealth()){show(T('stOff'));return}
   bt.forEach(b=>b.disabled=true);
   try{
-    const r=await stRun(P.vid,s=>{if(screen==='edit')show(T('stStep')[s]||'…')});
+    const r=await stRun(P.vid,(s,pc)=>{if(screen==='edit')stProg(s,pc)});stProg(null);
     if(screen!=='edit')return;
     if(P.lines.length&&!replace){
       const a=await stJson('/align',{vid:P.vid,lines:P.lines.map(({r,s,e,text})=>({r,s,e,text}))});
@@ -835,8 +918,9 @@ async function stGo(replace){
       P.lines=r.lines.map(l=>({r:r.speakers?T('roleN',(l.sp||0)+1):T('defRole'),s:l.s,e:l.e,text:l.text,w:l.w}));show(T('stDone',P.lines.length,r.source));
     }
     P.st=1;
+    const n=await cutGaps();if(n&&screen==='edit')show(m.textContent+' '+T('gapAdded',n));
   }catch(e){show(T('stErr',e.message))}
-  finally{bt.forEach(b=>b.disabled=false);if(screen==='edit')drawLines()}
+  finally{bt.forEach(b=>b.disabled=false);if(screen==='edit'){stProg(null);drawLines()}}
 }
 function eok(msg){const e=$('#eok');e.hidden=!msg;e.textContent=msg||''}
 function parseSubs(txt){
@@ -852,7 +936,7 @@ function parseSubs(txt){
 }
 function savePack(){
   P.title=($('#ptitle').value||'').trim()||'YouTube '+P.vid;
-  const clean={id:P.id,vid:P.vid,title:P.title,lines:P.lines.map(({r,s,e,text,w})=>({r,s,e,text,...(w?{w}:{})})),...(P.sample?{sample:true}:{}),...(P.st?{st:1}:{})};
+  const clean={id:P.id,vid:P.vid,title:P.title,lines:P.lines.map(({r,s,e,text,w,g,b})=>({r,s,e,text,...(w?{w}:{}),...(g?{g}:{}),...(b?{b}:{})})),...(P.sample?{sample:true}:{}),...(P.st?{st:1}:{})};
   const i=packs.findIndex(p=>p.id===P.id);i<0?packs.unshift(clean):packs[i]=clean;savePacks();return clean;
 }
 
@@ -931,7 +1015,7 @@ function drawStudio(fb){
   $('#kwho').innerHTML=T('dubbing',esc(P.cast[l.r]),esc(l.r),pos+1,n);
   $('#ldur').textContent=T('origSub',(l.e-l.s).toFixed(1));
   $('#ktxt').innerHTML=l.text.split(' ').map(t=>`<span class="wd">${esc(t)}</span>`).join(' ');$('#kfill').style.width='0%';$('.esub')?.classList.remove('go');
-  const kf=$('#kfb');kf.classList.remove('pop');kf.innerHTML=fb??(tk?fbText(tk):T('ready'));
+  const kf=$('#kfb');kf.classList.remove('pop');kf.innerHTML=fb??(tk?fbText(tk):isNV(l)?T('nvHint'):T('ready'));
   $('#vstat').innerHTML=tk?`<b>${tk.score}</b>/100`:T('notRec');
   const nr=P.ix.slice(pos+1).map(i=>P.lines[i]).find(x=>x.r!==l.r)?.r;
   $('#plist').innerHTML=actRoles().map(r=>{const on=r===l.r,idx=P.ix.filter(i=>P.lines[i].r===r),d=idx.filter(i=>P.takes[i]).length;
@@ -1028,8 +1112,8 @@ async function recLine(){
   if(!bot){try{await getMic()}catch(e){$('#kfb').innerHTML=`<span class="err">${e.name==='NotAllowedError'?T('micBlocked'):T('micNone')}</span>`;return}}
   busyUI(true);setSt('count');$('#kfb').textContent=T('getReady');
   const chunks=[];let lastN=0;
-  const run=segment({from:Math.max(0,l.s-2.5),to:l.e+.8,muted:true,onTick:vt=>{
-    const c=$('#count'),n=vt<l.s?Math.ceil((l.s-vt)/.7):0;
+  const run=segment({from:Math.max(0,l.s-LEAD),to:l.e+.8,muted:true,onTick:vt=>{
+    const c=$('#count'),n=vt<l.s?Math.ceil(l.s-vt):0;
     if(c)c.textContent=n>0&&n<=3?n:'';
     if(n!==lastN){if(n>0&&n<=3)tick(660);else if(n===0&&lastN)tick(990);lastN=n}
     const r=$('#rectag');if(r){r.hidden=false;r.textContent=T('recTag')}
@@ -1109,7 +1193,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='addyt')return;e.preventDefault();
   const id=ytId($('#yturl').value),h=$('#herr');
   if(!id){h.hidden=false;h.textContent=T('badUrl');return}
-  audio();editor({id:'p'+Date.now().toString(36),vid:id,title:'',lines:[]});
+  audio();
+  stHealth().then(ok=>ok?importYT(id):editor({id:'p'+Date.now().toString(36),vid:id,title:'',lines:[]}));
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1130,7 +1215,7 @@ document.addEventListener('click',e=>{
     if(id==='addl'){
       const r=($('#lrole').value||'').trim()||T('defRole'),text=($('#ltext').value||'').trim(),s=parseFloat($('#ls').value),en=parseFloat($('#le').value);
       if(!text||!(en>s)||!(s>=0)){eok(T('lineErr'));return}
-      const old=ED.ei!=null?P.lines[ED.ei]:null,ln={r,s:+s.toFixed(2),e:+en.toFixed(2),text,...(old?.w&&old.text===text&&old.s===+s.toFixed(2)&&old.e===+en.toFixed(2)?{w:old.w}:{})};
+      const old=ED.ei!=null?P.lines[ED.ei]:null,ln={r,s:+s.toFixed(2),e:+en.toFixed(2),text,...(old?.b?{b:1}:{}),...(old?.w&&old.text===text&&old.s===+s.toFixed(2)&&old.e===+en.toFixed(2)?{w:old.w}:{})};
       if(ED.ei!=null)P.lines[ED.ei]=ln;else P.lines.push(ln);
       ED.ei=null;$('#addl').textContent=T('add');$('#canl').hidden=true;
       $('#ltext').value='';$('#ls').value=$('#le').value;$('#le').value='';eok('');drawLines();$('#ltext').focus();return}
@@ -1139,6 +1224,7 @@ document.addEventListener('click',e=>{
     if(d.rm){P.lines.splice(+d.rm,1);ED.ei=null;drawLines();return}
     if(d.shift){P.lines.forEach(l=>{l.s=+Math.max(0,l.s+ +d.shift).toFixed(2);l.e=+Math.max(.1,l.e+ +d.shift).toFixed(2);if(l.w)l.w=l.w.map(([a,b])=>[+(a+ +d.shift).toFixed(2),+(b+ +d.shift).toFixed(2)])});drawLines();return}
     if(id==='stgo'){stGo(false);return}
+    if(id==='stcut'){const m=$('#stmsg');b.disabled=true;cutGaps().then(n=>{m.hidden=false;m.textContent=T('gapAdded',n)},e=>{m.hidden=false;m.textContent=T('stErr',e.message)}).finally(()=>{b.disabled=false;if(screen==='edit')drawLines()});return}
     if(id==='strep'){if(b.dataset.sure){delete b.dataset.sure;b.textContent=T('stReplace');stGo(true)}else{b.dataset.sure=1;b.textContent=T('stReplaceSure')}return}
     if(id==='kbtn'){const a=parseFloat($('#k1').value)||0,z=parseFloat($('#k2').value)||1e9;P.lines=P.lines.filter(l=>l.s>=a&&l.e<=z);drawLines();return}
     if(id==='clr'){if(b.dataset.sure){P.lines=[];drawLines();delete b.dataset.sure;b.textContent=T('clear')}else{b.dataset.sure=1;b.textContent=T('clearSure')}return}
