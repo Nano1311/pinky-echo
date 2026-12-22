@@ -185,7 +185,7 @@ def tidy_lines(lines):
     out = []
     for i, l in enumerate(lines):
         t = l['text'].strip()
-        if HALLU.match(t):
+        if HALLU.match(t) or re.fullmatch(r'[\[(][^\])]*\bmusic\b[^\])]*[\])]', t, re.I):  # [tense music]: score, not a sound to dub
             continue
         if WEAK.match(t):
             pe = lines[i - 1]['e'] if i else -99
