@@ -1313,7 +1313,7 @@ document.addEventListener('click',e=>{
   if(d.lang){setLang(d.lang);return}
   if(id==='home'||id==='toLib'||id==='toLib2'){lib();scrollTo(0,0);return}
   if(screen==='lib'){
-    if(d.cat||d.len||d.star!=null){if(d.cat)CAT=d.cat;if(d.len)LEN=d.len;if(d.star!=null)STAR=+d.star;lib();document.querySelector('.cats')?.scrollIntoView({block:'start'});return}
+    if(d.cat||d.len||d.star!=null){if(d.cat)CAT=CAT===d.cat?'all':d.cat;if(d.len)LEN=LEN===d.len?'any':d.len;if(d.star!=null)STAR=STAR===+d.star?0:+d.star;lib();document.querySelector('.cats')?.scrollIntoView({block:'start'});return}
     if(d.dub){const p=packOf(d.dub);if(p){audio();cast(p);scrollTo(0,0)}return}
     if(d.edit){const p=packOf(d.edit);if(p){audio();editor(p);scrollTo(0,0)}return}
     if(d.watch){openDub(d.watch,'prem');return}
