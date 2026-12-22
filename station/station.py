@@ -94,6 +94,19 @@ def download(vid, d):
     return wav
 
 
+def trim(d, maxdur):
+    """Long videos (vlogs): keep only the first maxdur seconds, so splitting and Whisper stay quick."""
+    if not maxdur:
+        return
+    import soundfile as sf
+    wav = d / 'audio.wav'
+    if sf.info(str(wav)).duration <= maxdur + 1:
+        return
+    full = d / 'audio_full.wav'
+    wav.rename(full)
+    run([ffmpeg(), '-y', '-loglevel', 'error', '-i', str(full), '-t', str(maxdur), '-c', 'copy', str(wav)])
+
+
 def own_subs(vid, d):
     """The video's own (human-made) English subtitles, or None."""
     for f in d.glob('subs*.json3'):
@@ -159,6 +172,48 @@ def words_of(d):
 
 
 norm = lambda t: re.sub(r"[^a-z0-9']", '', t.lower())
+
+
+HALLU = re.compile(r"^(?:[\[(]?(the end|thanks for watching|thank you for watching|subtitles by.*|♪+|laughter|applause|audience laughs|music)[\])]?\W*)+$", re.I)
+AUD = re.compile(r"^\W*(laughter|applause|cheering|cheers|music)\W*$", re.I)  # Whisper's word for the audience, not a voice
+WEAK = re.compile(r"^(you|thank you|oh|bye)\W*$", re.I)  # only dropped when alone in a long silence
+
+
+def tidy_lines(lines):
+    """Clean what Whisper and subtitles leave: credits Whisper hears in music, "T -Rex" / "1 .21" spacing,
+    and caption tags like "(Gingy coughs)" that name the speaker inside the sound."""
+    out = []
+    for i, l in enumerate(lines):
+        t = l['text'].strip()
+        if HALLU.match(t):
+            continue
+        if WEAK.match(t):
+            pe = lines[i - 1]['e'] if i else -99
+            ns = lines[i + 1]['s'] if i + 1 < len(lines) else 1e9
+            if l['s'] - pe > 2.5 and ns - l['e'] > 2.5:
+                continue
+        t = re.sub(r'(\w) -(\w)', r'\1-\2', t)
+        t = re.sub(r'(\d) \.(\d)', r'\1.\2', t)
+        t = re.sub(r'^\(([A-Z][\w.]*) (\w+)\)$', r'(\2)', t)
+        t = re.sub(r'^\[[A-Z][\w.]*\]\s+(?=\S)', '', t)  # "[Russell] Snipe!": the speaker tag, not a sound
+        out.extend(split_long({**l, 'text': t}))
+    return out
+
+
+def split_long(l, most=9., pause=.9, least=3):
+    """A subtitle line that runs long (a slow speaker, pauses between phrases) is split at its longest pause,
+    again until every piece fits, so nobody has to read 15 s of text in one take. Pieces keep 3+ words."""
+    ws, toks = l.get('w') or [], l['text'].split()
+    if l['e'] - l['s'] <= most or len(ws) != len(toks) or len(ws) < 2 * least:
+        return [l]
+    # aligned words often run end-to-start, so a pause shows as a long step between word starts
+    gap = lambda i: max(ws[i][0] - ws[i - 1][1], ws[i][0] - ws[i - 1][0] - .5)
+    i = max(range(least, len(ws) - least + 1), key=gap)
+    if gap(i) < pause:
+        return [l]
+    a = {**l, 'e': ws[i - 1][1], 'text': ' '.join(toks[:i]), 'w': ws[:i]}
+    b = {**l, 's': ws[i][0], 'text': ' '.join(toks[i:]), 'w': ws[i:]}
+    return split_long(a, most, pause, least) + split_long(b, most, pause, least)
 
 
 def lines_from_whisper(segs):
@@ -380,6 +435,9 @@ def gaps(d, lines, pad=3.0):
         if e - s < .25 or (not inbg and pk < thr + 6):
             continue
         ws = [w for w in words if s <= (w['s'] + w['e']) / 2 <= e]
+        if ws and all(AUD.match(w['t']) for w in ws):  # the studio audience laughing: nobody's line
+            continue
+        ws = [w for w in ws if not AUD.match(w['t'])]
         if not ws or inbg:
             pieces.append((s, e, '', inbg))
             continue
@@ -564,10 +622,12 @@ def process(job):
         except Exception:
             pass
     download(vid, d)
+    trim(d, job.get('maxdur'))
     step('subs'); own = own_subs(vid, d)
     step('separate'); separate(d)
     step('whisper'); segs = words_of(d)
     lines = align(own, segs) if own else lines_from_whisper(segs)
+    lines = tidy_lines(lines)
     step('speakers')
     try:
         sp = speakers(d, lines)
@@ -676,7 +736,7 @@ class H(BaseHTTPRequestHandler):
         for j in JOBS.values():
             if j['vid'] == vid and j['state'] in ('queued', 'running'):
                 return self.send_json(200, j)
-        job = {'id': uuid.uuid4().hex[:12], 'vid': vid, 'state': 'queued', 'step': 'queued', 'fresh': bool(body.get('fresh'))}
+        job = {'id': uuid.uuid4().hex[:12], 'vid': vid, 'state': 'queued', 'step': 'queued', 'fresh': bool(body.get('fresh')), 'maxdur': float(body.get('maxdur') or 0)}
         JOBS[job['id']] = job
         threading.Thread(target=worker, args=(job,), daemon=True).start()
         self.send_json(200, job)
