@@ -179,6 +179,21 @@ AUD = re.compile(r"^\W*(laughter|applause|cheering|cheers|music)\W*$", re.I)  # 
 WEAK = re.compile(r"^(you|thank you|oh|bye)\W*$", re.I)  # only dropped when alone in a long silence
 
 
+def plain(l):
+    """Caption markup out of the text: <i> tags, music notes, a "MARY:" speaker label. Word times stay in step."""
+    if not re.search(r'<|♪|^[A-Z][A-Z .]+: ', l['text']):
+        return l
+    toks = l['text'].split()
+    ws = l.get('w') if len(l.get('w') or []) == len(toks) else None
+    n = len(m[0].split()) if (m := re.match(r"^[A-Z][A-Z .]+: ", l['text'])) else 0
+    keep = [(re.sub(r'</?\w+>|♪', '', t), i) for i, t in enumerate(toks) if i >= n]
+    keep = [(t, i) for t, i in keep if t]
+    r = {**l, 'text': ' '.join(t for t, _ in keep)}
+    if ws:
+        r['w'] = [ws[i] for _, i in keep]
+    return r
+
+
 def sentence_case(t, start=True):
     parts = re.split(r'(\([^)]*\))', t)  # a tag in brackets keeps its own case
     low = ''.join(x if x.startswith('(') else x.lower() for x in parts)
@@ -192,6 +207,9 @@ def tidy_lines(lines):
     and caption tags like "(Gingy coughs)" that name the speaker inside the sound."""
     out, joined = [], []
     for l in lines:
+        l = plain(l)
+        if not l['text']:
+            continue
         pv = joined[-1] if joined else None
         if pv and re.search(r'\b(Mr|Mrs|Ms|Dr|St)\.$', pv['text']) and l['s'] - pv['e'] < 1:  # "Mr." is not the end of a sentence
             m = {**pv, 'e': l['e'], 'text': pv['text'] + ' ' + l['text']}
