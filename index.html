@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a0f">
-<title>Pinky Echo</title>
-<meta name="claude:search" content="Pinky Echo là game lồng tiếng video YouTube: chọn một cảnh, nghe từng câu thoại gốc, thu giọng mình cho từng câu đúng nhịp, rồi xem lại cả cảnh đã tắt tiếng gốc với giọng mình thay vào. Có phân vai cho nhiều người, chấm điểm khớp nhịp và bình chọn giọng hay nhất. Giao diện phòng thu đen hồng, hai ngôn ngữ Việt và Anh. Thể loại dubbing game, voice acting game.">
+<title>Pinky CuO</title>
+<meta name="claude:search" content="Pinky CuO là game lồng tiếng video YouTube: chọn một cảnh, nghe từng câu thoại gốc, thu giọng mình cho từng câu đúng nhịp, rồi xem lại cả cảnh đã tắt tiếng gốc với giọng mình thay vào. Có phân vai cho nhiều người, chấm điểm khớp nhịp và bình chọn giọng hay nhất. Giao diện phòng thu đen hồng, hai ngôn ngữ Việt và Anh. Thể loại dubbing game, voice acting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,6 +220,7 @@ button,input{font:inherit}
 .strip i.cur.done{background:var(--pink);box-shadow:0 0 0 2px #fff}
 .ebody{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
 .emain{display:grid;gap:14px}
+@media(min-width:901px){.vcol{width:100%;max-width:max(520px,calc((100dvh - 440px)*16/9));margin:0 auto}.emain{gap:10px}.console .lane{padding:7px 12px}.console .lane canvas{height:52px}}
 .stt{position:absolute;right:14px;top:14px;z-index:3;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;line-height:1;color:var(--text);background:rgba(11,10,15,.72);backdrop-filter:blur(8px);padding:7px 12px;border-radius:999px;pointer-events:none}
 .stt:before{content:"";width:8px;height:8px;border-radius:50%;background:#8b8494;flex:none}
 [data-state=listen] .stt:before,[data-state=take] .stt:before{background:var(--rose)}
@@ -233,6 +234,7 @@ button,input{font:inherit}
 .vrole{display:inline-block;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--face);padding:2px 9px;border-radius:999px}
 .txt{margin:5px 0 0;font-weight:700;font-size:clamp(13px,1.45vw,18px);line-height:1.35;color:#fff;letter-spacing:-.01em;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.7)}
 .txt .wd{transition:color .12s}
+.txt .wd.nv{font-style:italic;color:var(--rose)}
 .esub.go .wd{color:rgba(255,255,255,.5)}
 .esub.go .wd.on{color:var(--rose)}
 .esub.go .wd.cur{color:var(--ink);background:var(--face);border-radius:6px;box-shadow:0 0 0 3px var(--face);text-shadow:none}
@@ -267,7 +269,7 @@ button,input{font:inherit}
 .lane{display:grid;grid-template-columns:44px 130px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 12px}
 .lic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel3);color:var(--text)}
 .lic svg{width:22px;height:22px}
-.lic.me{background:var(--face);color:var(--ink)}
+.lic.me{background:var(--face);color:var(--ink);box-shadow:0 0 0 calc(var(--lv,0)*9px) rgba(255,122,182,.38)}
 .llab b{display:block;font-size:15px}
 .llab small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
 .llab small b{display:inline;font-size:12px;color:var(--text)}
@@ -301,12 +303,29 @@ button,input{font:inherit}
 .spd button[aria-pressed=true]{background:var(--face);color:var(--ink)}
 .spd button:disabled{opacity:.45;cursor:default}
 #rec,#stop{min-height:66px;font-size:18px;border-radius:18px}
+.cbtn kbd{margin-left:auto}
+kbd{font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:5px 7px;border-radius:7px;background:rgba(0,0,0,.2);color:inherit;opacity:.85;white-space:nowrap}
+.btn.ghost kbd,.keys kbd{background:rgba(255,255,255,.1)}
+.keysb{width:44px;height:44px;border:0;border-radius:50%;background:var(--panel);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.keysb:hover{color:var(--text)}
+.keysb svg{width:22px;height:22px}
+.keys{border:0;border-radius:22px;background:var(--panel);color:var(--text);padding:24px;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.keys::backdrop{background:rgba(6,5,9,.72)}
+.keys h2{font-size:22px;margin:0 0 14px}
+.keys h3{font-size:13px;color:var(--pink);margin:16px 0 4px}
+.keys dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center}
+.keys dt{display:flex;gap:5px;min-width:92px}.keys dd{margin:0;color:var(--muted);font-size:15px}
+.keys kbd{font-size:13px;padding:7px 9px;opacity:1}
+.keys .btn{margin-top:20px;width:100%;justify-content:center}
+@media (hover:none),(max-width:900px){.cbtn kbd{display:none}}
+@media (hover:none) and (pointer:coarse){.keysb{display:none}}
 .cbtn.stop{background:#fff;color:var(--ink);box-shadow:0 5px 0 #c9c2cf,0 12px 18px -8px rgba(0,0,0,.75)}
 #prem.ready{background:linear-gradient(180deg,#ffb4d3 0%,var(--face) 55%,#ff98c1 100%);color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 5px 0 var(--lip),0 12px 18px -8px rgba(0,0,0,.75)}
 .script{margin-top:30px}
 .shead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 16px;margin-bottom:12px}
 .shead h2{font-size:24px}
 .sub{margin:0;color:var(--muted)}
+#lnum{white-space:nowrap;flex:none}
 .script ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
 .ln{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:0;border-radius:14px;padding:10px 12px 10px 10px;cursor:pointer;text-align:left;width:100%;height:100%;color:inherit;font:inherit;transition:background-color .15s,box-shadow .15s}
 .ln:hover:not(:disabled){background:var(--panel2)}
@@ -396,17 +415,19 @@ a.dl{color:var(--text);text-decoration:underline;text-decoration-color:var(--pin
 <header class="top">
   <button class="logo" id="home">
     <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb4d3"/><stop offset="1" stop-color="#ff98c1"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#lg)"/><rect x="14" y="7" width="12" height="18" rx="6" fill="#4a0a28"/><path d="M10 19a10 10 0 0 0 20 0" fill="none" stroke="#4a0a28" stroke-width="3" stroke-linecap="round"/><path d="M20 29v5M15 34h10" stroke="#4a0a28" stroke-width="3" stroke-linecap="round"/><path d="M20 15.5c-1.2-1.6-4-1-3.6 1.2.3 1.6 3.6 3.6 3.6 3.6s3.3-2 3.6-3.6c.4-2.2-2.4-2.8-3.6-1.2z" fill="#ffa3c8"/></svg>
-    <span>Pinky&nbsp;<span>Echo</span></span>
+    <span>Pinky&nbsp;<span>CuO</span></span>
   </button>
   <ol class="steps" id="steps" hidden></ol>
   <div class="hr">
     <span class="prog" id="prog" hidden></span>
+    <button class="keysb" id="keysb" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button data-lang="vi" aria-pressed="false">VI</button><button data-lang="en" aria-pressed="true">EN</button></div>
   </div>
 </header>
+<dialog class="keys" id="keys" aria-labelledby="keysh"></dialog>
 <main id="app"><p style="padding:40px;text-align:center">Đang dựng sân khấu… / Setting the stage…</p></main>
 
-<script src="scenes.js?v=ee562cfc"></script>
+<script src="scenes.js?v=076610d1"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -442,6 +463,9 @@ vi:{
  script:'Kịch bản',recd:(a,b)=>`Đã thu ${a}/${b} câu`,turn:p=>`Lượt của ${p}`,allDone:'Đã thu đủ mọi câu! Bấm Công chiếu cả cảnh.',
  listen:'Nghe câu gốc',rec:'Thu câu này',retake:'Thu lại',hear:'Nghe bản thu',next:'Câu tiếp',prev:'Câu trước',stop:'Dừng',
  listenSub:'Nghe nhân vật nói trước',recSub:'Đếm 3-2-1 rồi nói theo',hearSub:'Ghép giọng bạn vào video',
+ nvs:{'(laughs)':'(cười)','(screams)':'(hét)','(gasps)':'(thở gấp)','(sighs)':'(thở dài)','(grunts)':'(gằn giọng)','(cries)':'(khóc)','(coughs)':'(ho)','(clears throat)':'(hắng giọng)','(hums)':'(ngân nga)','(whistles)':'(huýt sáo)','(groans)':'(rên)','(exclaims)':'(kêu lên)','(exhales)':'(thở ra)','(laughs softly)':'(cười khẽ)','(sniffs)':'(sụt sịt)','(scoffs)':'(cười khẩy)','(spits)':'(phì)'},
+ boost:n=>`tự tăng âm lượng +${n} dB`,space:'Cách',close:'Đóng',keysK:'Phím tắt',
+ keyset:[['Phòng thu',[[['Cách'],'Thu câu này, bấm lần nữa để dừng'],[['O'],'Nghe câu gốc, bấm lần nữa để dừng'],[['P'],'Nghe bản thu của mình'],[['←','→'],'Câu trước, câu tiếp'],[['−','+'],'Video chậm lại, nhanh lên'],[['C'],'Công chiếu cả cảnh'],[['Esc'],'Dừng']]],['Màn khác',[[['/'],'Thư viện: vào ô dán link YouTube'],[['Enter'],'Phân vai: vào phòng thu'],[['Cách'],'Công chiếu: xem lại hoặc dừng'],[['S'],'Công chiếu: lưu bản lồng tiếng'],[['Esc'],'Quay lại màn trước'],[['?'],'Mở bảng phím tắt này']]]],
  premiere:'Công chiếu cả cảnh',ready:'Bấm Nghe câu gốc để nghe trước, rồi Thu câu này.',
  getReady:'Chuẩn bị… nói khi thanh hồng chạy',speak:'Nói đi!',recTag:'Đang thu',
  silent:'Chưa nghe thấy giọng nào. Lại gần micro hơn rồi thu lại nha.',
@@ -499,6 +523,8 @@ en:{
  script:'Script',recd:(a,b)=>`${a}/${b} lines recorded`,turn:p=>`${p}, you’re up`,allDone:'Every line is recorded! Press Premiere the scene.',
  listen:'Hear original',rec:'Record line',retake:'Retake',hear:'Hear my take',next:'Next line',prev:'Previous line',stop:'Stop',
  listenSub:'Hear the character first',recSub:'3-2-1, then speak along',hearSub:'Your voice on the video',
+ nvs:{},boost:n=>`volume raised +${n} dB`,space:'Space',close:'Close',keysK:'Keyboard shortcuts',
+ keyset:[['Studio',[[['Space'],'Record this line, press again to stop'],[['O'],'Hear the original, press again to stop'],[['P'],'Hear my take'],[['←','→'],'Previous line, next line'],[['−','+'],'Slow the video down, speed it up'],[['C'],'Premiere the scene'],[['Esc'],'Stop']]],['Other screens',[[['/'],'Library: go to the YouTube link box'],[['Enter'],'Casting: enter the studio'],[['Space'],'Premiere: replay or stop'],[['S'],'Premiere: save this dub'],[['Esc'],'Back to the previous screen'],[['?'],'Open this list']]]],
  premiere:'Premiere the scene',ready:'Press Hear original first, then Record line.',
  getReady:'Get ready… speak while the pink bar fills',speak:'Speak now!',recTag:'Recording',
  silent:'Didn’t hear anything. Move closer to the mic and try again.',
@@ -604,7 +630,7 @@ async function saveDub(){
 async function openDub(id,to){
   const data=await tx(['dubAudio'],'readonly',a=>a.get(id));if(!data)return;audio();
   P={...data.pack,takes:[],cast:data.cast,votes:data.votes||{},dubV:data.v,dubS:data.s,on:data.on||{},sel:0,dubId:id};
-  data.takes.forEach(t=>{const buf=actx.createBuffer(1,t.pcm.length,t.sr),d=buf.getChannelData(0);for(let k=0;k<t.pcm.length;k++)d[k]=t.pcm[k]/32767;P.takes[t.i]=Object.assign(makeTake(buf,t.at),{score:t.score,lag:t.lag})});
+  data.takes.forEach(t=>{const buf=actx.createBuffer(1,t.pcm.length,t.sr),d=buf.getChannelData(0);for(let k=0;k<t.pcm.length;k++)d[k]=t.pcm[k]/32767;const tk=P.takes[t.i]=makeTake(buf,t.at);score(tk,P.lines[t.i]);Object.assign(tk,{score:t.score,lag:t.lag})});
   pickSet();scrollTo(0,0);if(to==='studio')studio();else premiere();
 }
 async function drawDubs(){
@@ -631,12 +657,29 @@ async function loadStems(){
   catch(e){P.stem=null;P.stemErr=1}
   P.stemLoading=0;
 }
-// loudness of a take matched to the original voice of that line, so music & SFX keep the film's balance
-function takeLevel(tk,l,S){
-  if(tk.lvFor===S&&tk.lvLine===l)return tk.lv;
-  const rms=(b,a,z)=>{const d=b.getChannelData(0),sr=b.sampleRate;let q=0,n=0;for(let i=Math.max(0,Math.floor(a*sr)),e=Math.min(d.length,Math.floor(z*sr));i<e;i++){q+=d[i]*d[i];n++}return n?Math.sqrt(q/n):0};
-  const o=rms(isSfx(l)?S.bg:S.vo,l.s,l.e),t=rms(tk.buf,l.s-tk.at,l.e-tk.at);
-  tk.lv=o>1e-4&&t>1e-4?clamp(o/t*.9,.3,3):1.3;tk.lvFor=S;tk.lvLine=l;return tk.lv;
+// Auto volume. A take is brought to the loudness of the original voice in that line (or to a clear speaking level
+// when the original isn't at hand), however softly it was spoken. Only the voiced parts are measured, the room noise
+// between words is held down instead of being boosted, and a limiter keeps loud peaks from crackling.
+function levelTake(tk,l,S,raw){
+  const key=raw?'lvR':'lvB';if(tk[key]&&tk.lvFor===S&&tk.lvLine===l)return tk[key];
+  if(tk.lvFor!==S||tk.lvLine!==l){tk.lvB=tk.lvR=null;tk.lvFor=S;tk.lvLine=l}
+  const act=(rs,thr)=>{let q=0,n=0;for(const v of rs)if(v>thr){q+=v*v;n++}return n?Math.sqrt(q/n):0};
+  const mine=[];for(let k=0;k<tk.rs.length;k++){const t=tk.at+k*tk.dt;if(t>=l.s-.5&&t<=l.e+.7)mine.push(tk.rs[k])}
+  let want=.12;
+  if(S){const b=isSfx(l)?S.bg:S.vo,d=b.getChannelData(0),sr=b.sampleRate,o=[];
+    for(let i=Math.max(0,Math.floor(l.s*sr)),z=Math.min(d.length-CH,Math.floor(l.e*sr));i<z;i+=CH){let q=0;for(let j=i;j<i+CH;j+=2)q+=d[j]*d[j];o.push(Math.sqrt(q/CH*2))}
+    const m=act(o,Math.max(...o,1e-4)*.12);if(m>1e-3)want=clamp(m,.07,.22)}
+  const t=act(mine,tk.thr),gain=t>1e-4?clamp(want/t,.25,40):1;tk.gain=gain;
+  const src=raw?tk.raw:tk.buf,x=src.getChannelData(0),sr=src.sampleRate,B=128,n=Math.ceil(x.length/B),pk=new Float32Array(n),open=new Uint8Array(n),hb=Math.round(.12*sr/B),W=8;
+  for(let k=0;k<n;k++){let m=0;for(let i=k*B,e=Math.min(x.length,i+B);i<e;i++){const v=Math.abs(x[i]);if(v>m)m=v}pk[k]=m}
+  for(let k=0;k<n;k++)if(pk[k]>tk.thr*1.4)for(let j=Math.max(0,k-hb);j<=Math.min(n-1,k+hb);j++)open[j]=1;
+  const shut=gain>1.5?Math.max(.12,1/gain):.6,g=new Float32Array(n+1);
+  for(let k=0;k<n;k++){let m=0;for(let j=Math.max(0,k-W);j<=Math.min(n-1,k+W);j++)if(pk[j]>m)m=pk[j];g[k]=gain*(open[k]?1:shut);if(m*g[k]>.9)g[k]=.9/m}
+  // smooth the gain curve, never above what the limiter allows
+  const sm=new Float32Array(n+1);for(let k=0;k<n;k++){let q=0,c=0;for(let j=Math.max(0,k-W/2);j<=Math.min(n-1,k+W/2);j++){q+=g[j];c++}sm[k]=pk[k]*q/c>.95?.95/pk[k]:q/c}sm[n]=sm[n-1]||0;
+  const out=actx.createBuffer(1,x.length,sr),y=out.getChannelData(0);
+  for(let k=0;k<n;k++)for(let i=k*B,e=Math.min(x.length,i+B);i<e;i++)y[i]=clamp(x[i]*(sm[k]+(sm[k+1]-sm[k])*(i-k*B)/B),-.98,.98);
+  return tk[key]=out;
 }
 // word timings of a line: from the station, else spread over the line by word length
 function wordsOf(l){
@@ -647,7 +690,29 @@ function wordsOf(l){
 const isSfx=l=>/^sfx$/i.test(l.r);
 const LEAD=4.5; // seconds of muted video before a line when recording, with a 3-2-1 count of one second each
 const NV='(…)'; // text of a wordless voice sound the station could not name
-const isNV=l=>/^\(.*\)$/.test(l.text.trim()); // (laughs), (gasps), (…): copy the sound, no words
+const isNV=l=>/^(\([^()]*\)\s*)+$/.test(l.text.trim()); // (laughs), (gasps), (…): copy the sound, no words
+// what the script shows: sounds in the player's language, each kept as one word so timings still match
+const show=l=>l.text.replace(/\([^()]+\)/g,m=>(T('nvs')[m.replace(/\u00a0/g,' ')]||m).replace(/ /g,'\u00a0'));
+// Short phrases the same character says in a row become one passage: one take instead of five.
+// Only pauses are bridged, never another character's line; a passage stops at about 14 s or 38 words,
+// a little later when that would cut a sentence in two.
+const JOIN={gap:2.4,mid:3.2,dur:14,words:38};
+function joinLines(lines){
+  const out=[];
+  for(const l0 of [...lines].sort((a,b)=>a.s-b.s)){
+    const l={...l0,text:l0.text.trim().replace(/\([^()]+\)/g,m=>m.replace(/ /g,'\u00a0'))};
+    if(l.text===NV)continue;  // a sound nobody could name: the original plays there
+    const p=out[out.length-1];
+    if(p&&p.r===l.r&&!isSfx(l)&&!p.b&&!l.b){
+      const gap=l.s-p.e,open=!/[.!?)"”…]$/.test(p.text),n=p.text.split(' ').length+l.text.split(' ').length;
+      if(gap<=(open?JOIN.mid:JOIN.gap)&&l.e-p.s<=JOIN.dur+(open?4:0)&&n<=JOIN.words+(open?10:0)){
+        const w=[...wordsOf(p),...wordsOf(l)];
+        p.text+=' '+l.text;p.e=Math.max(p.e,l.e);p.w=w;if(!l.g)delete p.g;continue}
+    }
+    out.push(l);
+  }
+  return out;
+}
 // which lines get recorded (ix) and which characters keep their original voice (pass)
 function pickSet(){
   P.ix=[];P.pass=[];
@@ -671,11 +736,17 @@ async function getMic(){
   mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   const src=actx.createMediaStreamSource(mic),mute=actx.createGain();mute.gain.value=0;mute.connect(actx.destination);
   // the mic arrives as one unbroken stream with the audio clock of its first sample: no gaps or overlaps (clicks)
-  const got=(t,d)=>{if(!cap)return;const vt=anchor?anchor.v0+(t-MICLAT-anchor.a0)*anchor.r:null;if(!cap.length&&vt==null)return;cap.push({t,vt,d,r:anchor?.r||1})};
+  const got=(t,d)=>{
+    let m=0;const vt=anchor?anchor.v0+(t-MICLAT-anchor.a0)*anchor.r:null,r=anchor?.r||1,L=LIVE,keep=cap&&(cap.length||vt!=null);
+    for(let i=0;i+256<=d.length;i+=256){let q=0;for(let j=i;j<i+256;j++)q+=d[j]*d[j];const v=Math.sqrt(q/256);if(v>m)m=v;
+      if(keep&&vt!=null){const k0=Math.floor((vt+i/actx.sampleRate*r-L.t0)*100),k1=Math.ceil((vt+(i+256)/actx.sampleRate*r-L.t0)*100);
+        for(let k=Math.max(0,k0);k<=k1&&k<L.a.length;k++)if(v>L.a[k])L.a[k]=v;if(v>L.mx)L.mx=v}}
+    MICLV=Math.max(m,MICLV*.8);
+    if(keep)cap.push({t,vt,d,r})};
   try{
-    const code=`registerProcessor('pe-cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.t=0}
+    const code=`registerProcessor('pe-cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0;this.t=0}
       process(i){const c=i[0]&&i[0][0];if(!c)return true;if(!this.n)this.t=currentTime;this.b.set(c,this.n);this.n+=c.length;
-        if(this.n>=2048){this.port.postMessage({t:this.t,d:this.b.slice(0,this.n)});this.n=0}return true}})`;
+        if(this.n>=1024){this.port.postMessage({t:this.t,d:this.b.slice(0,this.n)});this.n=0}return true}})`;
     await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
     proc=new AudioWorkletNode(actx,'pe-cap',{numberOfInputs:1,numberOfOutputs:1,channelCount:1});
     proc.port.onmessage=e=>got(e.data.t,e.data.d);MICLAT=(actx.baseLatency||0)+.02;
@@ -685,7 +756,7 @@ async function getMic(){
   }
   src.connect(proc);proc.connect(mute);
 }
-let MICLAT=.04;
+let MICLAT=.04,MICLV=0,LIVE={t0:0,a:new Float32Array(0),mx:0}; // LIVE: loudness of the voice being recorded, every 10 ms of video time
 const CH=1024;
 function makeTake(buf,at){
   const d=buf.getChannelData(0),n=Math.floor(d.length/CH),rs=new Float32Array(n);
@@ -717,8 +788,6 @@ function stretch(x,sr,f){
   }
   return out.subarray(0,Math.ceil(x.length*f));
 }
-// playback gain for a take that never clips: wanted level, capped so the loudest peak stays under .95
-function safeGain(tk,want){if(tk.peak==null){const d=tk.buf.getChannelData(0);let m=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>m)m=v}tk.peak=m}return Math.min(want,tk.peak>1e-4?.95/tk.peak:want)}
 function botTake(l,ri){
   const sr=actx.sampleRate,from=Math.max(0,l.s-LEAD),to=l.e+.8,n=Math.ceil((to-from)*sr),buf=actx.createBuffer(1,n,sr),d=buf.getChannelData(0);
   const s=l.s+(Math.random()-.35)*.4,e=l.e+(Math.random()-.5)*.5,base=[300,170,240,330,200,270][ri%6];
@@ -731,8 +800,8 @@ function botTake(l,ri){
 function score(tk,l){
   const {rs,dt,at}=tk,tOf=k=>at+k*dt,pre=[];
   for(let k=0;k<rs.length;k++)if(tOf(k)<l.s-.4)pre.push(rs[k]);
-  pre.sort((a,b)=>a-b);const floor=pre.length?pre[Math.floor(pre.length*.3)]:.004;
-  tk.thr=clamp(floor*3.5,.01,.08);
+  pre.sort((a,b)=>a-b);const rest=pre.length>8?pre:[...rs].sort((a,b)=>a-b),floor=rest.length?rest[Math.floor(rest.length*(pre.length>8?.3:.1))]:.004;
+  tk.thr=clamp(floor*3.5,.002,.08);  // a soft voice still counts: its volume is raised on playback
   const v=new Uint8Array(rs.length);
   for(let k=0;k<rs.length;k++)v[k]=rs[k]>tk.thr&&tOf(k)>=l.s-.9&&tOf(k)<=l.e+.8?1:0;
   let last=-99;for(let k=0;k<v.length;k++)if(v[k]){if(k-last>1&&k-last<=4)for(let j=last+1;j<k;j++)v[j]=1;last=k}
@@ -740,7 +809,9 @@ function score(tk,l){
   let cnt=0,on=null,off=null,inN=0,inV=0;
   for(let k=0;k<v.length;k++){const t=tOf(k);if(t>=l.s&&t<=l.e){inN++;inV+=v[k]}if(v[k]){cnt++;if(on==null)on=t;off=t+dt}}
   if(cnt<4)return null;
-  const sOn=clamp(1-Math.abs(on-l.s)/.6,0,1),sOff=clamp(1-Math.abs(off-l.e)/.9,0,1),cov=clamp((inN?inV/inN:0)/.65,0,1);
+  // a passage has pauses in it: only the time the original speaks is expected to be filled
+  let said=0;if(l.w)for(const [x,y] of wordsOf(l))said+=y-x;const fill=l.w?clamp(said/(l.e-l.s),.35,1):1;
+  const sOn=clamp(1-Math.abs(on-l.s)/.6,0,1),sOff=clamp(1-Math.abs(off-l.e)/.9,0,1),cov=clamp((inN?inV/inN:0)/(.65*fill),0,1);
   return {score:Math.round(100*(.4*sOn+.25*sOff+.35*cov)),lag:on-l.s};
 }
 function wavOf(buf){
@@ -813,11 +884,11 @@ async function segment({from,to,muted,takes,onTick,orig}){
     }
     P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const st=Math.max(l.s-.35,from),en=l.e+.75;if(en<=vt)return;
       const b=Math.max(st,vt),off=b-tk.at;if(off<0||off>=tk.buf.duration)return;
-      const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=safeGain(tk,P.stem?takeLevel(tk,l,P.stem):1.3);s.connect(g);g.connect(master);
+      const s=actx.createBufferSource();s.connect(master);
       const when=actx.currentTime+(b-vt)/Rt+.02;
       // a take recorded at this speed plays as it was spoken; otherwise the 1x take is played faster or slower
-      if(tk.raw&&tk.rate===Rt){s.buffer=tk.raw;const o2=off/Rt;if(o2<tk.raw.duration)s.start(when,o2,Math.max(.05,(en-b)/Rt))}
-      else{s.buffer=tk.buf;s.playbackRate.value=Rt;s.start(when,off,Math.max(.05,en-b))}
+      if(tk.raw&&tk.rate===Rt){s.buffer=levelTake(tk,l,P.stem||null,true);const o2=off/Rt;if(o2<tk.raw.duration)s.start(when,o2,Math.max(.05,(en-b)/Rt))}
+      else{s.buffer=levelTake(tk,l,P.stem||null);s.playbackRate.value=Rt;s.start(when,off,Math.max(.05,en-b))}
       srcs.push(s)})};
   RUN={end:stopSrcs,onPlay:sched,onPause:stopSrcs};
   try{if(muted)yt.mute();else{yt.unMute();yt.setVolume(100)}}catch(e){}
@@ -859,7 +930,7 @@ const roleColor=(p,r)=>ROLEC[rolesOf(p).indexOf(r)%ROLEC.length];
 function setCap(vt,only){
   const c=$('#cap');if(!c||!P)return;
   const l=only!=null?P.lines[only]:P.lines.find(l=>vt>=l.s-.1&&vt<=l.e+.3&&!(P.dubS===false&&isSfx(l)));
-  c.innerHTML=l&&vt>=l.s-.1&&vt<=l.e+.3?`<b>${esc(l.r)}</b>${esc(l.text)}`:'';
+  c.innerHTML=l&&vt>=l.s-.1&&vt<=l.e+.3?`<b>${esc(l.r)}</b>${esc(show(l))}`:'';
 }
 
 /* library */
@@ -868,7 +939,7 @@ function lib(){
   if(yt){try{yt.destroy()}catch(e){}yt=null}
   app.innerHTML=`
   <section class="hero">
-    <h1>Pinky <span>Echo</span></h1><p>${T('tag')}</p>
+    <h1>Pinky <span>CuO</span></h1><p>${T('tag')}</p>
     <ol class="how">${T('how').map((h,i)=>`<li><i>${i+1}</i><span>${h}</span></li>`).join('')}</ol>
     <form class="addyt" id="addyt"><input id="yturl" type="url" placeholder="${T('ytPh')}" aria-label="${T('ytPh')}" autocomplete="off"><button class="btn" type="submit">${T('make')}</button></form>
     <p class="herr" id="herr" role="alert" hidden></p>
@@ -887,7 +958,7 @@ function lib(){
 }
 function card(p,k){const sp=p.lines.length?`${fmt(p.lines[0].s)}–${fmt(p.lines[p.lines.length-1].e)}`:'',rs=rolesOf(p),dis=p.lines.length?'':'disabled',isNew=IMP?.done&&IMP.newId===p.id;return `
       <article class="pk${isNew?' new':''}"><button class="th" data-dub="${k}" ${dis} tabindex="-1" aria-hidden="true" style="background-image:url('https://i.ytimg.com/vi/${esc(p.vid)}/hqdefault.jpg')">${p.sample?`<span class="tag">${T('sample')}</span>`:isNew?`<span class="tag">${T('impNew')}</span>`:p.cat?`<span class="tag">${T('cats')[p.cat]}</span>`:''}${sp?`<em>${sp}</em>`:''}<i class="pl">${ICON.play}</i></button>
-      <div class="bd"><h3>${esc(p.title)}</h3><p class="meta">${T('meta',p.lines.length,rs.length)}${p.st?' · '+T('stReady'):''}</p>
+      <div class="bd"><h3>${esc(p.title)}</h3><p class="meta">${T('meta',joinLines(p.lines).length,rs.length)}${p.st?' · '+T('stReady'):''}</p>
       ${p.lines.length?`<p class="lvl">${stars(diffOf(p))}<span class="len">${T('lens')[lenOf(p)]}</span></p>`:''}
       ${rs.length?`<div class="roles">${rs.slice(0,4).map((r,j)=>`<span><i style="background:${ROLEC[j%6]}"></i>${esc(r)}</span>`).join('')}${rs.length>4?`<span>+${rs.length-4}</span>`:''}</div>`:''}
       <div class="ac"><button class="btn sm" data-dub="${k}" ${dis}>${ICON.mic}${T('dub')}</button><button class="btn ghost sm" data-edit="${k}">${T('edit')}</button>${k.startsWith('m:')?`<button class="btn warn sm" data-del="${k.slice(2)}">${T('del')}</button>`:''}</div></div></article>`}
@@ -931,7 +1002,7 @@ async function importYT(vid){
       lines:r.lines.map(l=>({r:/^\[[^\]]+\]$/.test(l.text.trim())?'SFX':r.speakers?T('roleN',(l.sp||0)+1):T('defRole'),s:l.s,e:l.e,text:l.text,...(l.w?{w:l.w}:{})}))};
     await cutGaps(pk);
     packs.unshift({...pk,lines:pk.lines.map(({r,s,e,text,w,g,b})=>({r,s,e,text,...(w?{w}:{}),...(g?{g}:{}),...(b?{b}:{})}))});savePacks();
-    CAT='mine';IMP={...IMP,done:true,newId:pk.id,n:pk.lines.length,roles:rolesOf(pk).length};
+    CAT='mine';IMP={...IMP,done:true,newId:pk.id,n:joinLines(pk.lines).length,roles:rolesOf(pk).length};
   }catch(e){IMP.err=e.message}
   if(screen==='lib')lib();
 }
@@ -1045,7 +1116,7 @@ function savePack(){
 /* cast */
 function cast(pack){
   stopAll();screen='cast';
-  P={...JSON.parse(JSON.stringify(pack)),takes:[],cast:{},votes:{},sel:0};sortLines(P);
+  P={...JSON.parse(JSON.stringify(pack)),takes:[],cast:{},votes:{},sel:0};P.lines=joinLines(P.lines);
   if(yt){try{yt.destroy()}catch(e){}yt=null}
   rolesOf(P).forEach((r,i)=>P.cast[r]=castMem[P.id]?.[r]||T('player',i+1));
   const pm=pickMem[P.id]||{};P.dubV=pm.v??true;P.dubS=pm.s??pm.mode==='sfx';P.on={...(pm.on||{})};
@@ -1099,10 +1170,17 @@ async function studio(){
    </div>
    <section class="script"><div class="shead"><h2 data-t="script"></h2><p class="sub" id="ssub"></p></div><ol id="slist"></ol></section>
   </div></section>`;
-  relabel();drawStudio();
+  relabel();drawStudio();if(mic)meter();
   loadStems().then(()=>{if(screen==='studio'&&!RUN)drawWave()});
   await mountYT(P.vid,false);
   if(yt&&screen==='studio'){const l=P.lines[P.sel];yt.mute();yt.seekTo(Math.max(0,l.s-.5),true);setTimeout(()=>{try{yt.pauseVideo()}catch(e){}},400)}
+}
+// the mic badge glows with the voice coming in, also while waiting: shows at a glance that the mic hears you
+let meterOn=0;
+function meter(){
+  if(meterOn)return;meterOn=1;
+  const f=()=>{const e=$('.lic.me');if(!e||!mic||screen!=='studio'){meterOn=0;return}
+    MICLV*=.94;e.style.setProperty('--lv',Math.min(1,Math.pow(MICLV/.2,.6)).toFixed(3));requestAnimationFrame(f)};f();
 }
 function setSt(s){const c=$('#console');if(!c)return;if(c.dataset.state!==s)c.dataset.state=s;const e=$('#state');if(e&&e.textContent!==T('st')[s])e.textContent=T('st')[s]}
 const idleSt=()=>{setSt(P.takes[P.sel]?'scored':'idle');drawWave()};
@@ -1112,20 +1190,20 @@ function drawStudio(fb){
   $('#ssub').textContent=done===n?T('allDone'):T('recd',done,n);
   $('#lnum').innerHTML=T('lineN',pos+1,n);
   $('#strip').innerHTML=P.ix.map(i=>`<i class="${P.takes[i]?'done':''}${i===P.sel?' cur':''}"></i>`).join('');
-  $('#slist').innerHTML=P.ix.map((i,k)=>{const x=P.lines[i],t=P.takes[i];return `<li><button class="ln ${i===P.sel?'sel':''}" data-sel="${i}"${i===P.sel?' aria-current="true"':''}><span class="dot" style="background:${roleColor(P,x.r)}">${k+1}</span><span><small>${esc(x.r)} · ${esc(P.cast[x.r])} · ${fmt(x.s)}</small><span class="tx">${esc(x.text)}</span></span>${t?`<span class="sc">${t.score}</span>`:`<span class="sc no">${T('notRec')}</span>`}</button></li>`}).join('');
+  $('#slist').innerHTML=P.ix.map((i,k)=>{const x=P.lines[i],t=P.takes[i];return `<li><button class="ln ${i===P.sel?'sel':''}" data-sel="${i}"${i===P.sel?' aria-current="true"':''}><span class="dot" style="background:${roleColor(P,x.r)}">${k+1}</span><span><small>${esc(x.r)} · ${esc(P.cast[x.r])} · ${fmt(x.s)}</small><span class="tx">${esc(show(x))}</span></span>${t?`<span class="sc">${t.score}</span>`:`<span class="sc no">${T('notRec')}</span>`}</button></li>`}).join('');
   $('#vrole').textContent=l.r;
   $('#kwho').innerHTML=T('dubbing',esc(P.cast[l.r]),esc(l.r),pos+1,n);
   $('#ldur').textContent=T('origSub',(l.e-l.s).toFixed(1));
-  $('#ktxt').innerHTML=l.text.split(' ').map(t=>`<span class="wd">${esc(t)}</span>`).join(' ');$('#kfill').style.width='0%';$('.esub')?.classList.remove('go');
+  $('#ktxt').innerHTML=show(l).split(' ').map(t=>`<span class="wd${/^\(/.test(t)?' nv':''}">${esc(t)}</span>`).join(' ');$('#kfill').style.width='0%';$('.esub')?.classList.remove('go');
   const kf=$('#kfb');kf.classList.remove('pop');kf.innerHTML=fb??(tk?fbText(tk):isNV(l)?T('nvHint'):T('ready'));
   $('#vstat').innerHTML=tk?`<b>${tk.score}</b>/100`:T('notRec');
   const nr=P.ix.slice(pos+1).map(i=>P.lines[i]).find(x=>x.r!==l.r)?.r;
   $('#plist').innerHTML=actRoles().map(r=>{const on=r===l.r,idx=P.ix.filter(i=>P.lines[i].r===r),d=idx.filter(i=>P.takes[i]).length;
     return `<div class="prow${on?' on':''}"><span class="pav" aria-hidden="true">${esc(r.slice(0,2).toUpperCase())}</span><span>${esc(r)}<small>${esc(P.cast[r])} · ${on?T('recNow'):r===nr?T('nextUp'):T('roleDone',d,idx.length)}</small></span>${on?`<em aria-hidden="true">${ICON.mic}</em>`:''}</div>`}).join('');
-  $('#ctl').innerHTML=`<button class="btn cbtn recb" id="rec">${ICON.mic}<span>${tk?T('retake'):T('rec')}</span></button>
-    <button class="btn cbtn stop" id="stop" hidden>${ICON.stop}<span>${T('stop')}</span></button>
-    <button class="btn ghost cbtn" id="listen">${ICON.ear}<span>${T('listen')}</span></button>
-    <button class="btn ghost cbtn" id="hear" ${tk?'':'disabled'}>${ICON.play}<span>${T('hear')}</span></button>
+  $('#ctl').innerHTML=`<button class="btn cbtn recb" id="rec">${ICON.mic}<span>${tk?T('retake'):T('rec')}</span><kbd aria-hidden="true">${T('space')}</kbd></button>
+    <button class="btn cbtn stop" id="stop" hidden>${ICON.stop}<span>${T('stop')}</span><kbd aria-hidden="true">${T('space')}</kbd></button>
+    <button class="btn ghost cbtn" id="listen">${ICON.ear}<span>${T('listen')}</span><kbd aria-hidden="true">O</kbd></button>
+    <button class="btn ghost cbtn" id="hear" ${tk?'':'disabled'}>${ICON.play}<span>${T('hear')}</span><kbd aria-hidden="true">P</kbd></button>
     <div class="spd" role="group" aria-label="${T('spdK')}"><span>${T('spdK')}</span>${RATES.map(r=>`<button data-rate="${r}" aria-pressed="${RATE===r}">${r}x</button>`).join('')}</div>`;
   $('#cnav').innerHTML=`<button class="btn ghost sm" id="prevl" ${pos>0?'':'disabled'} aria-label="${T('prev')}">${ICON.prev}</button><button class="btn ghost sm" id="nextl" ${pos<n-1?'':'disabled'}>${T('next')}${ICON.next}</button>`;
   const pr=$('#prem');pr.disabled=!done;pr.classList.toggle('ready',done===n);
@@ -1134,7 +1212,7 @@ function drawStudio(fb){
 }
 function fbText(tk){
   const lab=T('labels')[tk.score>=85?3:tk.score>=65?2:tk.score>=40?1:0],lag=Math.abs(tk.lag).toFixed(1);
-  return `<b>${tk.score}</b><span>${lab} · ${Math.abs(tk.lag)<.15?T('ontime'):tk.lag<0?T('early',lag):T('late',lag)}</span>`;
+  return `<b>${tk.score}</b><span>${lab} · ${Math.abs(tk.lag)<.15?T('ontime'):tk.lag<0?T('early',lag):T('late',lag)}${tk.gain>1.4?' · '+T('boost',Math.round(20*Math.log10(tk.gain))):''}</span>`;
 }
 // lane frame: line window shaded, dashed start/end markers with times, centre line
 function laneFrame(g,w,h,l,X){
@@ -1168,10 +1246,10 @@ function drawWave(vt,live){
   const l=P.lines[P.sel],tk=live?null:P.takes[P.sel],a=l.s-1.2,z=l.e+.9,X=t=>(t-a)/(z-a)*w;
   laneFrame(g,w,h,l,X);
   let env=null;
-  if(tk){env=(t0,t1)=>{let m=0;for(let k=Math.max(0,Math.floor((t0-tk.at)/tk.dt));k<tk.rs.length&&tk.at+k*tk.dt<t1;k++)m=Math.max(m,tk.rs[k]);return m}}
-  else if(live){for(const ch of live)if(ch.r==null){let q=0;for(let i=0;i<ch.d.length;i++)q+=ch.d[i]*ch.d[i];ch.r=Math.sqrt(q/ch.d.length)}
-    env=(t0,t1)=>{let m=0;for(const ch of live)if(ch.vt!=null&&ch.vt>=t0-.03&&ch.vt<t1)m=Math.max(m,ch.r);return m}}
-  if(env)laneBars(g,w,h,a,z,X,(t0,t1)=>Math.pow(Math.min(1,env(t0,t1)/.16),.7),l,live?null:vt,false);
+  let top=.16;
+  if(tk){top=0;for(const v of tk.rs)if(v>top)top=v;top=Math.max(.004,top*.9);env=(t0,t1)=>{let m=0;for(let k=Math.max(0,Math.floor((t0-tk.at)/tk.dt));k<tk.rs.length&&tk.at+k*tk.dt<t1;k++)m=Math.max(m,tk.rs[k]);return m}}
+  else if(live){const L=LIVE;top=clamp(L.mx,.006,.4);env=(t0,t1)=>{let m=0;for(let k=Math.max(0,Math.floor((t0-L.t0)*100)),e=(t1-L.t0)*100;k<e&&k<L.a.length;k++)if(L.a[k]>m)m=L.a[k];return m}}
+  if(env)laneBars(g,w,h,a,z,X,(t0,t1)=>Math.pow(Math.min(1,env(t0,t1)/top),.7),l,vt,false);
   else if(vt!=null&&vt>=a&&vt<=z){g.fillStyle='#fff';g.fillRect(X(vt)-1,0,2,h)}
 }
 // "original" lane: the real waveform of the voices around this line (from the station), playhead follows the sound
@@ -1193,36 +1271,48 @@ function shippedPeaks(p){
   const s=p.pk.d,a=new Float32Array(s.length);for(let i=0;i<s.length;i++)a[i]=B64.indexOf(s[i])/63;
   return p._pk={pk:a,hz:p.pk.hz,t0:p.pk.t0};
 }
-function busyUI(on){
-  ['listen','rec','hear','prevl','nextl','prem'].forEach(id=>{const b=$('#'+id);if(b)b.disabled=on||(id==='hear'&&!P.takes[P.sel])||(id==='prevl'&&P.ix.indexOf(P.sel)<=0)||(id==='nextl'&&P.ix.indexOf(P.sel)>=P.ix.length-1)||(id==='prem'&&!P.takes.some(Boolean))});
+// recording locks the controls. While the original or a take is playing everything stays usable
+// (soft = that button's id, which turns into Stop), so a take can start without waiting for the end.
+function busyUI(on,soft){
+  const lock=on&&!soft;
+  ['listen','rec','hear','prevl','nextl','prem'].forEach(id=>{const b=$('#'+id);if(b)b.disabled=lock||(id==='hear'&&!P.takes[P.sel])||(id==='prevl'&&P.ix.indexOf(P.sel)<=0)||(id==='nextl'&&P.ix.indexOf(P.sel)>=P.ix.length-1)||(id==='prem'&&!P.takes.some(Boolean))});
+  ['listen','hear'].forEach(id=>{const b=$('#'+id);if(b&&(b.dataset.on||soft===id)){const o=on&&soft===id;b.dataset.on=o?1:'';b.firstElementChild.outerHTML=o?ICON.stop:id==='listen'?ICON.ear:ICON.play;b.querySelector('span').textContent=T(o?'stop':id)}});
   const s=$('#stop'),r=$('#rec'),f=document.activeElement;
-  if(s)s.hidden=!on;if(r)r.hidden=on;
-  if(on&&s&&(f===r||f?.closest?.('#ctl')))s.focus();else if(!on&&r&&f===s)r.focus();
-  document.querySelectorAll('.ln,[data-rate]').forEach(b=>b.disabled=on);
+  if(s)s.hidden=!lock;if(r)r.hidden=lock;
+  if(lock&&s&&(f===r||f?.closest?.('#ctl')))s.focus();else if(!lock&&r&&f===s)r.focus();
+  document.querySelectorAll('.ln').forEach(b=>b.disabled=lock);document.querySelectorAll('[data-rate]').forEach(b=>b.disabled=on);
 }
 function kara(vt,l){$('#kfill').style.width=clamp((vt-l.s)/(l.e-l.s)*100,0,100)+'%';words(vt,l);drawWave(vt,cap)}
 // karaoke: words light up as they are said (station word timings)
 function words(vt,l){
   const es=$('.esub'),ws=document.querySelectorAll('#ktxt .wd');if(!es||!ws.length)return;
-  if(vt==null){es.classList.remove('go');ws.forEach(w=>w.className='wd');return}
+  if(vt==null){es.classList.remove('go');ws.forEach(w=>w.classList.remove('on','cur'));return}
   es.classList.add('go');const W=wordsOf(l);
-  ws.forEach((w,k)=>{const t=W[k]||[l.e,l.e],on=vt>=t[0],cur=on&&vt<Math.max(t[1],t[0]+.12)+.04,c='wd'+(on?' on':'')+(cur?' cur':'');if(w.className!==c)w.className=c});
+  ws.forEach((w,k)=>{const t=W[k]||[l.e,l.e],on=vt>=t[0],cur=on&&vt<Math.max(t[1],t[0]+.12)+.04,nv=w.classList.contains('nv')?' nv':'',c='wd'+nv+(on?' on':'')+(cur?' cur':'');if(w.className!==c)w.className=c});
 }
 async function listenLine(){
-  const l=P.lines[P.sel];busyUI(true);setSt('listen');
-  await segment({from:Math.max(0,l.s-.5),to:l.e+.35,muted:false,onTick:vt=>{kara(vt,l);setCap(vt,P.sel)}});
+  const l=P.lines[P.sel];busyUI(true,'listen');setSt('listen');
+  const ok=await segment({from:Math.max(0,l.s-.5),to:l.e+.35,muted:false,onTick:vt=>{kara(vt,l);setCap(vt,P.sel)}});
+  if(!ok&&RUN)return;  // something else is playing or recording now
   if(screen==='studio'){busyUI(false);setCap(-9);words(null,l);idleSt()}
 }
 async function hearLine(){
-  const l=P.lines[P.sel];busyUI(true);setSt('take');
-  await segment({from:Math.max(0,l.s-1),to:l.e+.8,muted:true,takes:true,orig:true,onTick:vt=>{kara(vt,l);setCap(vt,P.sel)}});
+  const l=P.lines[P.sel];busyUI(true,'hear');setSt('take');
+  const ok=await segment({from:Math.max(0,l.s-1),to:l.e+.8,muted:true,takes:true,orig:true,onTick:vt=>{kara(vt,l);setCap(vt,P.sel)}});
+  if(!ok&&RUN)return;  // something else is playing or recording now
   if(screen==='studio'){busyUI(false);setCap(-9);words(null,l);idleSt()}
 }
 async function recLine(){
   const i=P.sel,l=P.lines[i];audio();
-  if(!bot){try{await getMic()}catch(e){$('#kfb').innerHTML=`<span class="err">${e.name==='NotAllowedError'?T('micBlocked'):T('micNone')}</span>`;return}}
+  if(!bot){try{await getMic()}catch(e){$('#kfb').innerHTML=`<span class="err">${e.name==='NotAllowedError'?T('micBlocked'):T('micNone')}</span>`;return}meter()}
   busyUI(true);setSt('count');$('#kfb').textContent=T('getReady');
-  const chunks=[];let lastN=0;
+  const chunks=[];let lastN=0;LIVE={t0:Math.max(0,l.s-LEAD*RATE)-1,a:new Float32Array(Math.ceil((l.e-l.s+LEAD*RATE+4)*100)),mx:0};
+  const pre=bot?botTake(l,rolesOf(P).indexOf(l.r)):null;let bk=0; // the bot's voice is ready first, so its lane can run live too
+  // a line near the start of the video has no room for the lead-in: count down on the still picture first
+  const wait=Math.min(3,Math.ceil(3-l.s/RATE));
+  if(wait>0){stopAll();const tk0=busy;
+    for(let n=3;n>3-wait;n--){const c=$('#count');if(c)c.textContent=n;tick(660);await new Promise(r=>setTimeout(r,1000));if(tk0!==busy||screen!=='studio')return}
+    lastN=3-wait;const c=$('#count');if(c)c.textContent=''}
   const run=segment({from:Math.max(0,l.s-LEAD*RATE),to:l.e+.8,muted:true,onTick:vt=>{
     const c=$('#count'),n=vt<l.s?Math.ceil((l.s-vt)/RATE):0;
     if(c)c.textContent=n>0&&n<=3?n:'';
@@ -1230,20 +1320,22 @@ async function recLine(){
     const r=$('#rectag');if(r){r.hidden=false;r.textContent=T('recTag')}
     setSt(vt>=l.s?'rec':'count');
     if(vt>=l.s&&vt<=l.e+.3)$('#kfb').textContent=T('speak');
+    if(pre)for(;bk<pre.rs.length&&pre.at+bk*pre.dt<=vt;bk++){const v=pre.rs[bk],k0=Math.floor((pre.at+bk*pre.dt-LIVE.t0)*100);for(let k=Math.max(0,k0);k<=k0+pre.dt*100&&k<LIVE.a.length;k++)LIVE.a[k]=v;if(v>LIVE.mx)LIVE.mx=v}
     kara(vt,l);setCap(vt,i)}});
   cap=chunks;
   const ok=await run;cap=null;
   const r=$('#rectag');if(r)r.hidden=true;
   if(screen!=='studio')return;
   busyUI(false);setCap(-9);
-  if(!ok){drawStudio();return}
-  let tk=bot?botTake(l,rolesOf(P).indexOf(l.r)):chunksToTake(chunks);
+  if(!ok){if(!RUN)drawStudio();return}
+  let tk=pre||chunksToTake(chunks);
   const sc=tk&&score(tk,l);
   if(!sc){drawStudio(`<span class="err">${T('silent')}</span>`);return}
-  Object.assign(tk,sc);P.takes[i]=tk;drawStudio();
+  Object.assign(tk,sc);P.takes[i]=tk;levelTake(tk,l,P.stem||null);drawStudio();
   const kf=$('#kfb');void kf.offsetWidth;kf.classList.add('pop');
 }
 function selLine(i){
+  if(RUN)stopAll();
   P.sel=i;drawStudio();
   if(yt){yt.mute();yt.seekTo(Math.max(0,P.lines[P.sel].s-.5),true);setTimeout(()=>{try{if(!RUN)yt.pauseVideo()}catch(e){}},400)}
 }
@@ -1278,7 +1370,7 @@ async function exportWav(){
   const from=Math.max(0,P.lines[0].s-1.5),to=P.lines[P.lines.length-1].e+1.2,sr=actx?actx.sampleRate:48000;
   drawRes(`<p class="dl" role="status">${T('wavMaking')}</p>`);
   const oc=new OfflineAudioContext(1,Math.ceil((to-from)*sr),sr);
-  P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const st=Math.max(l.s-.35,from),off=st-tk.at;if(off<0||off>=tk.buf.duration)return;const s=oc.createBufferSource(),g=oc.createGain();s.buffer=tk.buf;g.gain.value=safeGain(tk,1.3);s.connect(g);g.connect(oc.destination);s.start(st-from,off,l.e+.75-st)});
+  P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const st=Math.max(l.s-.35,from),off=st-tk.at;if(off<0||off>=tk.buf.duration)return;const s=oc.createBufferSource();s.buffer=levelTake(tk,l,P.stem||null);s.connect(oc.destination);s.start(st-from,off,l.e+.75-st)});
   const out=await oc.startRendering(),url=URL.createObjectURL(wavOf(out)),name='pinky-echo-'+P.title.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)+'.wav';
   drawRes(`<a class="dl" href="${url}" download="${esc(name)}">${T('wavDone')}</a>`);
   const a=$('.dl');try{a.click()}catch(e){}
@@ -1288,7 +1380,7 @@ async function exportWav(){
 function setLang(l){
   const old=lang;lang=l;savePrefs();document.documentElement.lang=l;
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
-  $('#home').setAttribute('aria-label',T('home'));
+  $('#home').setAttribute('aria-label',T('home'));const kb=$('#keysb');kb.setAttribute('aria-label',T('keysK'));kb.title=T('keysK');
   setStep(step);
   if(P?.cast)for(const r in P.cast){const m=P.cast[r].match(/^(?:Người chơi|Player) (\d+)$/);if(m)P.cast[r]=T('player',+m[1])}
   if(old===l&&screen!=='lib')return;
@@ -1311,6 +1403,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset,id=b.id;
   if(d.lang){setLang(d.lang);return}
+  if(id==='keysb'){drawKeys();$('#keys').showModal();return}
+  if(id==='keysx'){$('#keys').close();return}
   if(id==='home'||id==='toLib'||id==='toLib2'){lib();scrollTo(0,0);return}
   if(screen==='lib'){
     if(d.cat||d.len||d.star!=null){if(d.cat)CAT=CAT===d.cat?'all':d.cat;if(d.len)LEN=LEN===d.len?'any':d.len;if(d.star!=null)STAR=STAR===+d.star?0:+d.star;lib();document.querySelector('.cats')?.scrollIntoView({block:'start'});return}
@@ -1348,6 +1442,7 @@ document.addEventListener('click',e=>{
     castMem[P.id]={...P.cast};pickMem[P.id]={v:P.dubV,s:P.dubS,on:{...P.on}};savePrefs();audio();studio();scrollTo(0,0);return}
   if(screen==='studio'){
     if(d.sel!=null){selLine(+d.sel);const c=$('#console');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});return}
+    if((id==='listen'||id==='hear')&&d.on){stopAll();busyUI(false);setCap(-9);words(null,P.lines[P.sel]);idleSt();return}
     if(id==='listen'){listenLine();return}
     if(id==='rec'){recLine();return}
     if(id==='hear'){hearLine();return}
@@ -1364,6 +1459,38 @@ document.addEventListener('click',e=>{
     if(id==='savedub'){saveDub();return}
     if(d.vote){P.votes[d.vote]=(P.votes[d.vote]||0)+1;drawRes();return}
   }
+});
+function drawKeys(){
+  const row=([k,t])=>`<dt>${k.map(x=>`<kbd>${x}</kbd>`).join('')}</dt><dd>${t}</dd>`;
+  $('#keys').innerHTML=`<h2 id="keysh">${T('keysK')}</h2>${T('keyset').map(([h,r])=>`<h3>${h}</h3><dl>${r.map(row).join('')}</dl>`).join('')}<button class="btn" id="keysx">${T('close')}</button>`;
+}
+// Shortcuts go by key position, so a Vietnamese typing mode doesn't swallow them.
+document.addEventListener('keydown',e=>{
+  const dlg=$('#keys'),el=e.target,typing=el.matches?.('input:not([type=checkbox]),textarea,select,[contenteditable]');
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(dlg.open){if(e.key==='?'){e.preventDefault();dlg.close()}return}
+  if(typing){if(e.key==='Enter'&&screen==='cast'&&el.dataset.cast!=null&&!e.isComposing){e.preventDefault();$('#toStudio').click()}return}
+  const hit=id=>{const b=$('#'+id);if(b&&!b.disabled&&!b.hidden)b.click()},go=f=>{e.preventDefault();if(!e.repeat)f()},c=e.code;
+  // a button reached with Tab keeps its own Space and Enter
+  const own=el.closest?.('button,a,label,input')&&el.matches(':focus-visible')&&!['rec','stop'].includes(el.id);
+  if(e.key==='?'){go(()=>$('#keysb').click());return}
+  if(screen==='lib'){if(e.key==='/')go(()=>$('#yturl')?.focus());return}
+  if(screen==='cast'){if(e.key==='Enter'&&!own)go(()=>hit('toStudio'));else if(c==='Escape')go(()=>hit('toLib'));return}
+  if(screen==='studio'){
+    const locked=!$('#stop')?.hidden;
+    if(c==='Space'&&!own)go(()=>hit(locked?'stop':'rec'));
+    else if(c==='Escape')go(()=>{if(locked)hit('stop');else if(RUN)document.querySelector('#ctl [data-on="1"]')?.click()});
+    else if(c==='KeyO')go(()=>hit('listen'));
+    else if(c==='KeyP')go(()=>hit('hear'));
+    else if(c==='ArrowRight')go(()=>hit('nextl'));
+    else if(c==='ArrowLeft')go(()=>hit('prevl'));
+    else if(e.key==='-'||e.key==='='||e.key==='+')go(()=>{if(RUN)return;const k=clamp(RATES.indexOf(RATE)+(e.key==='-'?-1:1),0,RATES.length-1);document.querySelector(`[data-rate="${RATES[k]}"]`)?.click()});
+    else if(c==='KeyC')go(()=>hit('prem'));
+    return}
+  if(screen==='prem'){
+    if(c==='Space'&&!own)go(()=>{if(RUN)stopAll();else hit('replay')});
+    else if(c==='KeyS')go(()=>hit('savedub'));
+    else if(c==='Escape')go(()=>hit('backStudio'))}
 });
 document.addEventListener('input',e=>{
   if(e.target.dataset.cast!=null){P.cast[e.target.dataset.cast]=e.target.value.trim()||e.target.dataset.cast}

@@ -202,6 +202,36 @@ def sentence_case(t, start=True):
     return re.sub(r'^(\W*)([a-z])', lambda m: m[1] + m[2].upper(), low) if start else low
 
 
+VOCAL = re.compile(r'\b(laugh|chuckl|giggl|sigh|gasp|exhal|inhal|pant|breath|sniff|sob|cr(y|ies)|whimper|groan|grunt|moan|scoff|cough|scream|yell|shout|shriek|hum|snor)', re.I)
+
+
+def no_marks(l):
+    """Caption typography: speaker dashes ("- What? - Okay."), spaced dots ("But . . .") and [gasps] inside a sentence."""
+    tk = l['text'].split()
+    w = l.get('w') if l.get('w') and len(l['w']) == len(tk) else None
+    out, times = [], []
+    for i, t in enumerate(tk):
+        if t == '-' and (i == 0 or i + 1 < len(tk)):
+            continue
+        if t in ('.', '..', '...') and out:
+            out[-1] = out[-1].rstrip('.') + '...'
+            continue
+        t = re.sub(r'^-(?=[A-Z“"\'])', '', t)
+        if len(tk) > 1:
+            t = t.replace('[', '(').replace(']', ')')
+        out.append(t)
+        if w:
+            times.append(w[i])
+    text = ' '.join(out)
+    if re.fullmatch(r'[\[(][^)\]]*[)\]]', text) and l['text'].lstrip('- ').startswith('['):  # a sound on its own: (…) = a voice, [ ] = an effect
+        text = '(%s)' % text[1:-1] if VOCAL.search(text) else '[%s]' % text[1:-1]
+    text = re.sub(r'([a-z,])\(', r'\1 (', re.sub(r'\.\.\.\(', '... (', text))
+    l = {**l, 'text': text}
+    if w:
+        l['w'] = times
+    return l
+
+
 def tidy_lines(lines):
     """Clean what Whisper and subtitles leave: credits Whisper hears in music, "T -Rex" / "1 .21" spacing,
     and caption tags like "(Gingy coughs)" that name the speaker inside the sound."""
@@ -224,10 +254,10 @@ def tidy_lines(lines):
         lines = [{**l, 'text': sentence_case(l['text'], not i or bool(re.search(r'[.!?"”)]$', lines[i - 1]['text'])))} for i, l in enumerate(lines)]
     for i, l in enumerate(lines):
         t = l['text'].strip()
-        if re.match(r'^-\s+\S', t):  # "- Who are you?": a caption's speaker dash
-            t = re.sub(r'^-\s+', '', t)
-            if l.get('w') and len(l['w']) == len(t.split()) + 1:
-                l = {**l, 'w': l['w'][1:]}
+        l = no_marks({**l, 'text': t})
+        t = l['text']
+        if not t:
+            continue
         if HALLU.match(t) or re.fullmatch(r'[\[(][^\])]*\bmusic\b[^\])]*[\])]', t, re.I):  # [tense music]: score, not a sound to dub
             continue
         if WEAK.match(t):
@@ -359,7 +389,55 @@ VOICE_TAGS = [('(laughs)', ('Laughter', 'Belly laugh', 'Chuckle, chortle', 'Gigg
               ('(gasps)', ('Gasp',)), ('(sighs)', ('Sigh',)), ('(grunts)', ('Grunt', 'Groan')),
               ('(cries)', ('Crying, sobbing', 'Whimper', 'Wail, moan')), ('(coughs)', ('Cough', 'Throat clearing')),
               ('(hums)', ('Humming',)), ('(whistles)', ('Whistling',)), ('(…)', ('Speech', 'Male speech, man speaking',
-              'Female speech, woman speaking', 'Child speech, kid speaking', 'Conversation', 'Babbling'))]
+              'Female speech, woman speaking', 'Child speech, kid speaking', 'Conversation', 'Babbling')),
+              ('*', ('Roar', 'Roaring cats (lions, tigers)', 'Howl', 'Siren', 'Civil defense siren', 'Sonar', 'Choir'))]  # * = not a character: beasts, sirens, a choir
+
+
+# How sure the sound model must be before a piece gets that name. Gasps, sighs and grunts need more:
+# it hears them in breaths, music hits and half-words. Laughs and screams are what people want to dub.
+TAG_MIN = {'(laughs)': .2, '(screams)': .2, '(gasps)': .4, '(sighs)': .4, '(grunts)': .3, '(cries)': .3, '(coughs)': .3, '(hums)': .3, '(whistles)': .3}
+BREATH = ('(gasps)', '(sighs)', '(coughs)', '(hums)', '(whistles)')  # too small to act out: the original keeps playing there
+CRY = re.compile(r"^\W*(?:(?:a+h*|a+r*g+h*|o+h+|o+w+|e+k+|wh?o+a+h*|wa+h*|ya+h*|no+|hey+|aie+|u+h+|yo+w+)\W*)+$", re.I)  # a cry spelled out: "Aaah!", "Nooo!"
+
+
+def name_sound(top):
+    """The sound a piece most clearly is, or None when nothing is clear enough."""
+    best = max(TAG_MIN, key=lambda t: top.get(t, 0) / TAG_MIN[t])
+    return best if top.get(best, 0) >= TAG_MIN[best] and top.get(best, 0) >= top.get('*', 0) else None
+
+
+def pitch(x, sr=16000):
+    """(median pitch in Hz, voiced share) of a clip: tells a held cry from a breath."""
+    import numpy as np
+    n, hop, f, tot = 800, 400, [], 0
+    for i in range(0, len(x) - n, hop):
+        w = x[i:i + n] - x[i:i + n].mean()
+        e = float((w * w).sum())
+        if e < 1e-3:
+            continue
+        tot += 1
+        a = np.fft.irfft(np.abs(np.fft.rfft(w, 2048)) ** 2)[:n]
+        k = int(np.argmax(a[sr // 1200:sr // 70])) + sr // 1200
+        if a[k] > .5 * a[0]:
+            f.append(sr / k)
+    return (float(np.median(f)), len(f) / tot) if f else (0., 0.)
+
+
+def hear(clip):
+    """Second listen to a piece the first pass left wordless: the words in it, or ''. Only a confident answer counts."""
+    import numpy as np, mlx_whisper
+    try:
+        r = mlx_whisper.transcribe(np.pad(clip, 4000).astype('float32'), path_or_hf_repo=WHISPER, language='en', temperature=0.,
+                                   condition_on_previous_text=False, verbose=None)
+    except Exception:
+        traceback.print_exc()
+        return ''
+    sg = [x for x in r['segments'] if x['avg_logprob'] > -.7 and x['no_speech_prob'] < .4 and x['compression_ratio'] < 2]
+    t = ' '.join(x['text'].strip() for x in sg).strip()
+    n = len(t.split())
+    if not re.search(r'[a-z]', t, re.I) or HALLU.match(t) or AUD.match(t) or WEAK.match(t) or re.search(r'thank|subscribe|watching', t, re.I) or n > 1 + 5 * len(clip) / 16000:
+        return ''
+    return t
 
 
 def wav16(d, name):
@@ -384,16 +462,22 @@ def tagger():
     if 'm' not in _ECAPA:
         try:
             os.environ.setdefault('HF_HOME', str(MODELS / 'hf'))
-            import torch
+            import numpy as np, torch
             from transformers import AutoFeatureExtractor, ASTForAudioClassification
             name = 'MIT/ast-finetuned-audioset-10-10-0.4593'
             fe, mod = AutoFeatureExtractor.from_pretrained(name), ASTForAudioClassification.from_pretrained(name).eval()
+            dev = os.environ.get('PE_DEVICE') or ('mps' if torch.backends.mps.is_available() else 'cpu')  # the Mac's GPU: several times faster
+            mod = mod.to(dev)
             ids = [(tag, [mod.config.label2id[l] for l in labs if l in mod.config.label2id]) for tag, labs in VOICE_TAGS]
 
-            def tag(x):
-                with torch.no_grad():
-                    p = torch.sigmoid(mod(**fe(x, sampling_rate=16000, return_tensors='pt')).logits[0])
-                return [(t, float(p[i].max())) for t, i in ids]
+            def tag(xs):  # a list of 1 s clips -> one list of (sound, score) each; many at a time is far quicker
+                out = []
+                for i in range(0, len(xs), 16):
+                    b = [np.pad(x[:16000], (0, max(0, 16000 - len(x)))) for x in xs[i:i + 16]]
+                    with torch.no_grad():
+                        p = torch.sigmoid(mod(**fe(b, sampling_rate=16000, return_tensors='pt').to(dev)).logits).cpu()
+                    out += [[(t, float(q[j].max())) for t, j in ids] for q in p]
+                return out
             _ECAPA['m'] = tag
         except Exception:
             traceback.print_exc()
@@ -449,16 +533,9 @@ def gaps(d, lines, pad=3.0):
     tag = tagger()
     if tag:  # voice sounds the splitter left in the music+SFX stem
         bgx = wav16(d, 'bg.m4a')
-        hot = []
-        for t in np.arange(a0, z0 - .5, .5):
-            if not free(t + .5):
-                continue
-            w = bgx[int(t * 16000):int((t + 1) * 16000)]
-            if len(w) < 4000:  # the music stem can end a little before the voices stem
-                continue
-            sc = dict(tag(np.pad(w, (0, max(0, 16000 - len(w))))))
-            if max(v for t2, v in sc.items() if t2 != '(…)') > .3:
-                hot.append(t)
+        ts = [t for t in np.arange(a0, z0 - .5, .5) if free(t + .5) and len(bgx[int(t * 16000):int((t + 1) * 16000)]) >= 4000]
+        hot = [t for t, sc in zip(ts, map(dict, tag([bgx[int(t * 16000):int((t + 1) * 16000)] for t in ts])))
+               if max(sc['(laughs)'], sc['(screams)']) > .4]  # breaths heard in music are nearly always wrong
         for t in hot:
             if found and found[-1][3] and t <= found[-1][1]:
                 found[-1][1] = t + 1
@@ -503,16 +580,29 @@ def gaps(d, lines, pad=3.0):
         clip = src[int(s * 16000):int(e * 16000)]
         if len(clip) < 1600:
             continue
-        if not txt and tag:  # 1 s windows every 0.25 s; the first sound in VOICE_TAGS order that shows up clearly wins
+        if not txt and tag:  # 1 s windows every 0.25 s, the best score of each sound
             top = {}
-            for t in np.arange(0, max(.01, len(clip) / 16000 - .75), .25):
-                w = clip[int(t * 16000):int(t * 16000) + 16000]
-                for t2, v in tag(np.pad(w, (0, max(0, 16000 - len(w))))):
+            for sc in tag([clip[int(t * 16000):int(t * 16000) + 16000] for t in np.arange(0, max(.01, len(clip) / 16000 - .75), .25)]):
+                for t2, v in sc:
                     top[t2] = max(top.get(t2, 0), v)
-            txt = next((t2 for t2, _ in VOICE_TAGS if t2 != '(…)' and top.get(t2, 0) >= .15), '(…)')
-            vs = max(top.values()) if top else 1
-            if vs < VOICE_MIN:  # nothing human in it: an SFX that leaked into the voices stem
+            if max(v for t2, v in top.items() if t2 != '*') < VOICE_MIN:  # nothing human in it: an SFX that leaked into the voices stem
                 continue
+            name = name_sound(top)
+            lvl = float(db[int(s / .05):max(int(s / .05) + 1, int(e / .05))].max())
+            hz, voiced = pitch(clip)
+            if not inbg and name not in ('(laughs)', '(cries)', '(coughs)') and top['(…)'] >= .4 and e - s >= .4:
+                txt = hear(clip)  # it sounds like speech: maybe a line the first pass missed
+                if txt and any(norm(txt) and norm(txt) in norm(l['text']) for l in lines if l['s'] - 2 < e and l['e'] + 2 > s):
+                    continue  # only the tail or echo of a line that is already there
+            if txt and CRY.match(txt) and e - s >= .5 and (name == '(screams)' or lvl > thr + 14 and hz > 330):
+                txt = '(screams)'
+            if name == '(laughs)' and voiced < .2:  # laughter without a pitch is a crowd: the studio audience, not a character
+                name = None
+            if not txt:  # a loud, held, high voice is a cry even when the model calls it a grunt; a roar or a siren is not
+                cry = max(top['(screams)'] / .1, top['(grunts)'] / .25) >= 1 and top['*'] < .25
+                txt = '(screams)' if name in (None, '(gasps)', '(grunts)') and cry and e - s >= .6 and lvl > thr + 14 and voiced > .5 and hz > 380 else name
+            if not txt or txt in BREATH or e - s < (.35 if txt in ('(screams)', '(coughs)') else .5) and txt.startswith('('):
+                continue  # unclear or too short to act: the original plays there, nobody has to record it
         g = {'s': round(s, 2), 'e': round(e, 2), 'text': txt}
         if inbg:
             g['bg'] = 1
