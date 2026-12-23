@@ -179,12 +179,37 @@ AUD = re.compile(r"^\W*(laughter|applause|cheering|cheers|music)\W*$", re.I)  # 
 WEAK = re.compile(r"^(you|thank you|oh|bye)\W*$", re.I)  # only dropped when alone in a long silence
 
 
+def sentence_case(t, start=True):
+    parts = re.split(r'(\([^)]*\))', t)  # a tag in brackets keeps its own case
+    low = ''.join(x if x.startswith('(') else x.lower() for x in parts)
+    low = re.sub(r"\bi\b(?=$|[\s,.!?'])", 'I', low)
+    low = re.sub(r'([.!?]["”]?\s+|[,:]\s+["“])([a-z])', lambda m: m[1] + m[2].upper(), low)
+    return re.sub(r'^(\W*)([a-z])', lambda m: m[1] + m[2].upper(), low) if start else low
+
+
 def tidy_lines(lines):
     """Clean what Whisper and subtitles leave: credits Whisper hears in music, "T -Rex" / "1 .21" spacing,
     and caption tags like "(Gingy coughs)" that name the speaker inside the sound."""
-    out = []
+    out, joined = [], []
+    for l in lines:
+        pv = joined[-1] if joined else None
+        if pv and re.search(r'\b(Mr|Mrs|Ms|Dr|St)\.$', pv['text']) and l['s'] - pv['e'] < 1:  # "Mr." is not the end of a sentence
+            m = {**pv, 'e': l['e'], 'text': pv['text'] + ' ' + l['text']}
+            if pv.get('w') and l.get('w'):
+                m['w'] = pv['w'] + l['w']
+            joined[-1] = m
+        else:
+            joined.append(l)
+    lines = joined
+    shout = ''.join(re.sub(r'\([^)]*\)', '', l['text']) for l in lines)
+    if sum(c.isupper() for c in shout) > 4 * sum(c.islower() for c in shout):  # TV captions in ALL CAPS
+        lines = [{**l, 'text': sentence_case(l['text'], not i or bool(re.search(r'[.!?"”)]$', lines[i - 1]['text'])))} for i, l in enumerate(lines)]
     for i, l in enumerate(lines):
         t = l['text'].strip()
+        if re.match(r'^-\s+\S', t):  # "- Who are you?": a caption's speaker dash
+            t = re.sub(r'^-\s+', '', t)
+            if l.get('w') and len(l['w']) == len(t.split()) + 1:
+                l = {**l, 'w': l['w'][1:]}
         if HALLU.match(t) or re.fullmatch(r'[\[(][^\])]*\bmusic\b[^\])]*[\])]', t, re.I):  # [tense music]: score, not a sound to dub
             continue
         if WEAK.match(t):
@@ -193,8 +218,12 @@ def tidy_lines(lines):
             if l['s'] - pe > 2.5 and ns - l['e'] > 2.5:
                 continue
         t = re.sub(r'(\w) -(\w)', r'\1-\2', t)
-        t = re.sub(r'(\d) \.(\d)', r'\1.\2', t)
+        t = re.sub(r'(\d) ([.,])(\d)', r'\1\2\3', t)
         t = re.sub(r'^\(([A-Z][\w.]*) (\w+)\)$', r'(\2)', t)
+        if re.match(r'^\([A-Z][\w.]*\)\s+\S', t):  # "(Amy) Old news.": the speaker tag, not a sound
+            t = re.sub(r'^\([A-Z][\w.]*\)\s+', '', t)
+            if l.get('w') and len(l['w']) == len(t.split()) + 1:
+                l = {**l, 'w': l['w'][1:]}
         t = re.sub(r'^\[[A-Z][\w.]*\]\s+(?=\S)', '', t)  # "[Russell] Snipe!": the speaker tag, not a sound
         out.extend(split_long({**l, 'text': t}))
     return out
@@ -376,7 +405,7 @@ def gaps(d, lines, pad=3.0):
     if not lines:
         return []
     db = loudness(d)
-    a0, z0 = max(0, min(l['s'] for l in lines) - pad), max(l['e'] for l in lines) + pad
+    a0, z0 = max(0, min(l['s'] for l in lines) - pad), min(len(db) * .05, max(l['e'] for l in lines) + pad)  # never past the end of the audio
     k0, k1 = int(a0 / .05), min(len(db), int(z0 / .05))
     if k1 <= k0:
         return []
@@ -406,7 +435,10 @@ def gaps(d, lines, pad=3.0):
         for t in np.arange(a0, z0 - .5, .5):
             if not free(t + .5):
                 continue
-            sc = dict(tag(bgx[int(t * 16000):int((t + 1) * 16000)]))
+            w = bgx[int(t * 16000):int((t + 1) * 16000)]
+            if len(w) < 4000:  # the music stem can end a little before the voices stem
+                continue
+            sc = dict(tag(np.pad(w, (0, max(0, 16000 - len(w))))))
             if max(v for t2, v in sc.items() if t2 != '(…)') > .3:
                 hot.append(t)
         for t in hot:
@@ -451,11 +483,13 @@ def gaps(d, lines, pad=3.0):
     for s, e, txt, inbg in pieces:
         src = bgx if inbg else vox
         clip = src[int(s * 16000):int(e * 16000)]
+        if len(clip) < 1600:
+            continue
         if not txt and tag:  # 1 s windows every 0.25 s; the first sound in VOICE_TAGS order that shows up clearly wins
             top = {}
             for t in np.arange(0, max(.01, len(clip) / 16000 - .75), .25):
                 w = clip[int(t * 16000):int(t * 16000) + 16000]
-                for t2, v in tag(np.pad(w, (0, 16000 - len(w)))):
+                for t2, v in tag(np.pad(w, (0, max(0, 16000 - len(w))))):
                     top[t2] = max(top.get(t2, 0), v)
             txt = next((t2 for t2, _ in VOICE_TAGS if t2 != '(…)' and top.get(t2, 0) >= .15), '(…)')
             vs = max(top.values()) if top else 1
