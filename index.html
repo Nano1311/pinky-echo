@@ -664,7 +664,7 @@ function levelTake(tk,l,S,raw){
   const key=raw?'lvR':'lvB';if(tk[key]&&tk.lvFor===S&&tk.lvLine===l)return tk[key];
   if(tk.lvFor!==S||tk.lvLine!==l){tk.lvB=tk.lvR=null;tk.lvFor=S;tk.lvLine=l}
   const act=(rs,thr)=>{let q=0,n=0;for(const v of rs)if(v>thr){q+=v*v;n++}return n?Math.sqrt(q/n):0};
-  const mine=[];for(let k=0;k<tk.rs.length;k++){const t=tk.at+k*tk.dt;if(t>=l.s-.5&&t<=l.e+.7)mine.push(tk.rs[k])}
+  const mine=[];for(let k=0;k<tk.rs.length;k++){const t=tk.at+k*tk.dt;if(t>=l.s-.35&&t<=Math.max(l.e+.7,tk.end||0))mine.push(tk.rs[k])}
   let want=.12;
   if(S){const b=isSfx(l)?S.bg:S.vo,d=b.getChannelData(0),sr=b.sampleRate,o=[];
     for(let i=Math.max(0,Math.floor(l.s*sr)),z=Math.min(d.length-CH,Math.floor(l.e*sr));i<z;i+=CH){let q=0;for(let j=i;j<i+CH;j+=2)q+=d[j]*d[j];o.push(Math.sqrt(q/CH*2))}
@@ -688,7 +688,9 @@ function wordsOf(l){
   return t.map(x=>{const d=(l.e-l.s)*(x.length+1)/tot,r=[c,c+d];c+=d;return r});
 }
 const isSfx=l=>/^sfx$/i.test(l.r);
-const LEAD=4.5; // seconds of muted video before a line when recording, with a 3-2-1 count of one second each
+const LEAD=4.5; // seconds of video before a line when recording: 1.5 s of silence, then a 3-2-1 count of one second each
+const CUE=.4;   // the scene's sound during the count stops this long before the line
+const TAIL=2.5; // a line that runs over keeps recording this much longer while the player is still speaking
 const NV='(…)'; // text of a wordless voice sound the station could not name
 const isNV=l=>/^(\([^()]*\)\s*)+$/.test(l.text.trim()); // (laughs), (gasps), (…): copy the sound, no words
 // what the script shows: sounds in the player's language, each kept as one word so timings still match
@@ -725,11 +727,12 @@ const sortLines=p=>p.lines.sort((a,b)=>a.s-b.s);
 let actx,master,mic,proc,cap=null;
 function audio(){
   if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=1;
-    const lim=actx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;master.connect(lim);lim.connect(actx.destination)}
+    master.connect(limiter(actx))}
   if(actx.state==='suspended')actx.resume();
   return actx;
 }
-function tick(f=880){audio();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1)}
+// count beep: 3 and 2 on one note, 1 a step higher. Nothing sounds at zero: the mic is already listening for the line
+function tick(n){audio();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='triangle';o.frequency.value=n===1?988:659;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.18)}
 async function getMic(){
   if(mic)return;
   if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(new Error('nomic'),{name:'NoMic'});
@@ -765,6 +768,7 @@ function makeTake(buf,at){
 }
 function chunksToTake(chunks){
   if(!chunks.length||chunks[0].vt==null)return null;
+  chunks=chunks.filter(c=>c.vt!=null);  // the video stopped to load: later words would slip behind the picture
   const sr=actx.sampleRate,at=chunks[0].vt,n=chunks.reduce((a,c)=>a+c.d.length,0);if(!n||n>sr*120)return null;
   const buf=actx.createBuffer(1,n,sr),d=buf.getChannelData(0);let o=0;
   for(const c of chunks){d.set(c.d,o);o+=c.d.length}  // back to back, exactly as the mic gave it
@@ -788,6 +792,17 @@ function stretch(x,sr,f){
   }
   return out.subarray(0,Math.ceil(x.length*f));
 }
+// which part of a take is played: from just before the line until the player has really finished speaking
+function span(tk,l){const st=Math.max(l.s-.35,tk.at);return {st,en:Math.min(Math.max(l.e+.6,(tk.end||0)+.3),tk.at+tk.buf.duration)}}
+const takeEnd=(i,pad)=>{const l=P.lines[i],tk=P.takes[i];return Math.max(l.e+pad,tk?span(tk,l).en+.1:0)};
+// one voice on the way to the mix, eased in and out so nothing is chopped
+function voice(c,buf,rt,when,off,dur,dest,inn){
+  const s=c.createBufferSource(),g=c.createGain(),out=Math.min(.12,dur/3);s.buffer=buf;s.playbackRate.value=rt;s.connect(g);g.connect(dest);
+  if(inn){g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(1,when+.015)}
+  g.gain.setValueAtTime(1,Math.max(when+.015,when+dur-out));g.gain.linearRampToValueAtTime(0,when+dur);
+  s.start(when,off);s.stop(when+dur+.01);return s;
+}
+function limiter(c){const m=c.createDynamicsCompressor();m.threshold.value=-2;m.knee.value=0;m.ratio.value=20;m.attack.value=.002;m.release.value=.1;m.connect(c.destination);return m}
 function botTake(l,ri){
   const sr=actx.sampleRate,from=Math.max(0,l.s-LEAD),to=l.e+.8,n=Math.ceil((to-from)*sr),buf=actx.createBuffer(1,n,sr),d=buf.getChannelData(0);
   const s=l.s+(Math.random()-.35)*.4,e=l.e+(Math.random()-.5)*.5,base=[300,170,240,330,200,270][ri%6];
@@ -799,16 +814,18 @@ function botTake(l,ri){
 }
 function score(tk,l){
   const {rs,dt,at}=tk,tOf=k=>at+k*dt,pre=[];
-  for(let k=0;k<rs.length;k++)if(tOf(k)<l.s-.4)pre.push(rs[k]);
+  for(let k=0;k<rs.length;k++)if(tOf(k)<l.s-3.1*(tk.rate||1))pre.push(rs[k]);  // before the scene is heard
   pre.sort((a,b)=>a-b);const rest=pre.length>8?pre:[...rs].sort((a,b)=>a-b),floor=rest.length?rest[Math.floor(rest.length*(pre.length>8?.3:.1))]:.004;
   tk.thr=clamp(floor*3.5,.002,.08);  // a soft voice still counts: its volume is raised on playback
   const v=new Uint8Array(rs.length);
-  for(let k=0;k<rs.length;k++)v[k]=rs[k]>tk.thr&&tOf(k)>=l.s-.9&&tOf(k)<=l.e+.8?1:0;
+  for(let k=0;k<rs.length;k++)v[k]=rs[k]>tk.thr&&tOf(k)>=l.s-.35&&tOf(k)<=l.e+.8?1:0;
   let last=-99;for(let k=0;k<v.length;k++)if(v[k]){if(k-last>1&&k-last<=4)for(let j=last+1;j<k;j++)v[j]=1;last=k}
   for(let k=1;k<v.length-1;k++)if(v[k]&&!v[k-1]&&!v[k+1])v[k]=0;
   let cnt=0,on=null,off=null,inN=0,inV=0;
   for(let k=0;k<v.length;k++){const t=tOf(k);if(t>=l.s&&t<=l.e){inN++;inV+=v[k]}if(v[k]){cnt++;if(on==null)on=t;off=t+dt}}
   if(cnt<4)return null;
+  let top=0;for(let k=0;k<v.length;k++)if(v[k]&&rs[k]>top)top=rs[k];
+  tk.end=off;for(let k=0;k<rs.length;k++){const t=tOf(k);if(t>l.e&&t<=l.e+.8+TAIL&&rs[k]>Math.max(tk.thr,top*.1)&&t-tk.end<.6)tk.end=Math.max(tk.end,t+dt)}
   // a passage has pauses in it: only the time the original speaks is expected to be filled
   let said=0;if(l.w)for(const [x,y] of wordsOf(l))said+=y-x;const fill=l.w?clamp(said/(l.e-l.s),.35,1):1;
   const sOn=clamp(1-Math.abs(on-l.s)/.6,0,1),sOff=clamp(1-Math.abs(off-l.e)/.9,0,1),cov=clamp((inN?inV/inN:0)/(.65*fill),0,1);
@@ -851,6 +868,7 @@ async function mountYT(vid,controls){
 }
 function ytState(s){
   if(!actx)return;
+  if(s===0&&RUN&&anchor){RUN.done=1;return}  // the video is over: the clock and the voices run on to the end of the line
   if(s===1){anchor={a0:actx.currentTime,v0:yt.getCurrentTime(),r:rate()};try{yt.unloadModule('captions');yt.unloadModule('cc')}catch(e){}RUN?.onPlay?.()}
   else{anchor=null;RUN?.onPause?.()}
 }
@@ -865,7 +883,7 @@ function stopAll(){
   const c=$('#count');if(c)c.textContent='';const r=$('#rectag');if(r)r.hidden=true;
 }
 // plays [from,to] of the video. muted -> original audio off. takes -> schedule recorded voices.
-async function segment({from,to,muted,takes,onTick,orig}){
+async function segment({from,to,muted,takes,onTick,orig,more}){
   stopAll();const tk=busy;audio();if(!yt)return false;
   const srcs=[],stopSrcs=()=>{srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs.length=0};
   const sched=()=>{stopSrcs();if(!takes||!anchor)return;const vt=vnow(),Rt=anchor.r||1;
@@ -880,16 +898,17 @@ async function segment({from,to,muted,takes,onTick,orig}){
       const dub=new Set(P.ix||[]),keep=P.lines.filter((x,j)=>!dub.has(j)&&!isSfx(x));
       const win=(P.ix||[]).map(i=>{const l=P.lines[i];let a=l.s-.2,z=l.e+.3;keep.forEach(k=>{if(k.e<=l.s&&k.e>a)a=k.e;if(k.s>=l.e&&k.s<z)z=k.s});return {a,z,lo:isSfx(l)?.4:0}}).filter(w=>w.z>vt&&w.a<end).sort((x,y)=>x.a-y.a),mg=[];
       win.forEach(w=>{const m=mg[mg.length-1];if(m&&w.a<=m.z+.25){m.z=Math.max(m.z,w.z);m.lo=Math.min(m.lo,w.lo)}else mg.push({...w})});
-      mg.forEach(w=>{const a=t0+Math.max(0,w.a-vt)/Rt,z=t0+Math.max(0,w.z-vt)/Rt;if(w.a<=vt)vg.gain.setValueAtTime(w.lo,t0);else{vg.gain.setValueAtTime(1,a);vg.gain.linearRampToValueAtTime(w.lo,a+.06)}vg.gain.setValueAtTime(w.lo,z);vg.gain.linearRampToValueAtTime(1,z+.12)});
+      mg.forEach(w=>{const a=t0+Math.max(0,w.a-vt)/Rt,z=t0+Math.max(0,w.z-vt)/Rt;if(w.a<=vt)vg.gain.setValueAtTime(w.lo,t0);else{vg.gain.setValueAtTime(1,a);vg.gain.linearRampToValueAtTime(w.lo,a+.06)}
+        // a character with the original voice who talks over this line is still heard in those words
+        const ov=[];keep.forEach(k=>wordsOf(k).forEach(([x,y])=>{x=Math.max(x-.06,w.a+.06);y=Math.min(y+.1,w.z);if(y-x<.08||y<=vt)return;const m=ov[ov.length-1];if(m&&x<=m[1]+.15)m[1]=Math.max(m[1],y);else ov.push([x,y])}));
+        ov.forEach(([x,y])=>{const p=t0+Math.max(0,x-vt)/Rt,q=t0+(y-vt)/Rt;vg.gain.setValueAtTime(w.lo,p);vg.gain.linearRampToValueAtTime(Math.max(w.lo,.7),p+.03);vg.gain.setValueAtTime(Math.max(w.lo,.7),Math.max(p+.03,q-.04));vg.gain.linearRampToValueAtTime(w.lo,q)});
+        vg.gain.setValueAtTime(w.lo,z);vg.gain.linearRampToValueAtTime(1,z+.12)});
     }
-    P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const st=Math.max(l.s-.35,from),en=l.e+.75;if(en<=vt)return;
-      const b=Math.max(st,vt),off=b-tk.at;if(off<0||off>=tk.buf.duration)return;
-      const s=actx.createBufferSource();s.connect(master);
-      const when=actx.currentTime+(b-vt)/Rt+.02;
+    P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const {st,en}=span(tk,l);if(en<=vt+.03)return;
+      const b=Math.max(st,vt),off=b-tk.at,when=actx.currentTime+(b-vt)/Rt+.02,dur=(en-b)/Rt,inn=b>vt;
       // a take recorded at this speed plays as it was spoken; otherwise the 1x take is played faster or slower
-      if(tk.raw&&tk.rate===Rt){s.buffer=levelTake(tk,l,P.stem||null,true);const o2=off/Rt;if(o2<tk.raw.duration)s.start(when,o2,Math.max(.05,(en-b)/Rt))}
-      else{s.buffer=levelTake(tk,l,P.stem||null);s.playbackRate.value=Rt;s.start(when,off,Math.max(.05,en-b))}
-      srcs.push(s)})};
+      const own=tk.raw&&tk.rate===Rt;
+      srcs.push(voice(actx,levelTake(tk,l,P.stem||null,own),own?1:Rt,when,own?off/Rt:off,dur,master,inn))})};
   RUN={end:stopSrcs,onPlay:sched,onPause:stopSrcs};
   try{if(muted)yt.mute();else{yt.unMute();yt.setVolume(100)}}catch(e){}
   anchor=null;try{yt.setPlaybackRate(rate())}catch(e){}yt.seekTo(from,true);yt.playVideo();
@@ -899,8 +918,8 @@ async function segment({from,to,muted,takes,onTick,orig}){
     if(!anchor&&performance.now()-t0>12000){stopAll();return res(false)}
     const vt=anchor?vnow():from;onTick&&onTick(vt);
     if(orig&&muted&&anchor&&!P.stem&&P?.pass?.length){const o=P.pass.some(i=>vt>=P.lines[i].s-.15&&vt<=P.lines[i].e+.25);if(o!==ou){ou=o;try{if(o){yt.unMute();yt.setVolume(100)}else yt.mute()}catch(e){}}}
-    if(anchor&&++fr%20===0){const real=yt.getCurrentTime();if(Math.abs(real-vnow())>.3){anchor={a0:actx.currentTime,v0:real,r:rate()};sched()}}
-    if(anchor&&vt>=to){try{yt.pauseVideo()}catch(e){}stopSrcs();RUN=null;return res(true)}
+    if(anchor&&!RUN?.done&&++fr%20===0){const real=yt.getCurrentTime();if(Math.abs(real-vnow())>.3){anchor={a0:actx.currentTime,v0:real,r:rate()};sched()}}
+    if(anchor&&vt>=to&&!more?.(vt)){try{yt.pauseVideo()}catch(e){}stopSrcs();RUN=null;return res(true)}
     requestAnimationFrame(f)};f()});
 }
 
@@ -1298,25 +1317,33 @@ async function listenLine(){
 }
 async function hearLine(){
   const l=P.lines[P.sel];busyUI(true,'hear');setSt('take');
-  const ok=await segment({from:Math.max(0,l.s-1),to:l.e+.8,muted:true,takes:true,orig:true,onTick:vt=>{kara(vt,l);setCap(vt,P.sel)}});
+  const ok=await segment({from:Math.max(0,l.s-1),to:takeEnd(P.sel,.8),muted:true,takes:true,orig:true,onTick:vt=>{kara(vt,l);setCap(vt,P.sel)}});
   if(!ok&&RUN)return;  // something else is playing or recording now
   if(screen==='studio'){busyUI(false);setCap(-9);words(null,l);idleSt()}
+}
+// has the player been heard in the last 0.4 s? (compared with the quiet before the count and the line's own level)
+function stillSpeaking(vt,l){
+  const at=t=>Math.max(0,Math.round((t-LIVE.t0)*100)),q=[...LIVE.a.slice(at(l.s-LEAD*RATE+.3),at(l.s-3.1*RATE))].sort((a,b)=>a-b);
+  const top=Math.max(0,...LIVE.a.slice(at(l.s),at(l.e))),thr=Math.max(.003,(q[q.length>>1]||0)*4,top*.12);
+  return LIVE.a.slice(at(vt-.4*RATE),at(vt)).some(v=>v>thr);
 }
 async function recLine(){
   const i=P.sel,l=P.lines[i];audio();
   if(!bot){try{await getMic()}catch(e){$('#kfb').innerHTML=`<span class="err">${e.name==='NotAllowedError'?T('micBlocked'):T('micNone')}</span>`;return}meter()}
   busyUI(true);setSt('count');$('#kfb').textContent=T('getReady');
-  const chunks=[];let lastN=0;LIVE={t0:Math.max(0,l.s-LEAD*RATE)-1,a:new Float32Array(Math.ceil((l.e-l.s+LEAD*RATE+4)*100)),mx:0};
+  const chunks=[];let lastN=0,cue=false;LIVE={t0:Math.max(0,l.s-LEAD*RATE)-1,a:new Float32Array(Math.ceil((l.e-l.s+LEAD*RATE+4)*100)),mx:0};
   const pre=bot?botTake(l,rolesOf(P).indexOf(l.r)):null;let bk=0; // the bot's voice is ready first, so its lane can run live too
   // a line near the start of the video has no room for the lead-in: count down on the still picture first
   const wait=Math.min(3,Math.ceil(3-l.s/RATE));
   if(wait>0){stopAll();const tk0=busy;
-    for(let n=3;n>3-wait;n--){const c=$('#count');if(c)c.textContent=n;tick(660);await new Promise(r=>setTimeout(r,1000));if(tk0!==busy||screen!=='studio')return}
+    for(let n=3;n>3-wait;n--){const c=$('#count');if(c)c.textContent=n;tick(n);await new Promise(r=>setTimeout(r,1000));if(tk0!==busy||screen!=='studio')return}
     lastN=3-wait;const c=$('#count');if(c)c.textContent=''}
-  const run=segment({from:Math.max(0,l.s-LEAD*RATE),to:l.e+.8,muted:true,onTick:vt=>{
+  const run=segment({from:Math.max(0,l.s-LEAD*RATE),to:l.e+.8,more:pre?null:vt=>vt<l.e+.8+TAIL&&stillSpeaking(vt,l),muted:true,onTick:vt=>{
     const c=$('#count'),n=vt<l.s?Math.ceil((l.s-vt)/RATE):0;
     if(c)c.textContent=n>0&&n<=3?n:'';
-    if(n!==lastN){if(n>0&&n<=3)tick(660);else if(n===0&&lastN)tick(990);lastN=n}
+    if(n!==lastN){if(n>0&&n<=3)tick(n);lastN=n}
+    // the scene itself is heard during the count, and stops just before the line so the mic only gets the player
+    const hear=vt>=l.s-3*RATE&&vt<l.s-CUE*Math.max(1,RATE);if(hear!==cue){cue=hear;try{if(hear){yt.setVolume(80);yt.unMute()}else yt.mute()}catch(e){}}
     const r=$('#rectag');if(r){r.hidden=false;r.textContent=T('recTag')}
     setSt(vt>=l.s?'rec':'count');
     if(vt>=l.s&&vt<=l.e+.3)$('#kfb').textContent=T('speak');
@@ -1343,7 +1370,7 @@ function selLine(i){
 /* premiere */
 async function premiere(){
   stopAll();screen='prem';setStep(4);
-  const from=Math.max(0,P.lines[0].s-1.5),to=P.lines[P.lines.length-1].e+1.2;
+  const from=Math.max(0,P.lines[0].s-1.5),to=Math.max(P.lines[P.lines.length-1].e+1.2,...P.lines.map((l,i)=>takeEnd(i,0)));
   app.innerHTML=`<section class="pst"><p class="k" data-t="premK"></p><h2>${esc(P.title)}</h2>${player('<div class="shield"></div>')}<p class="note">${ICON.mute}<span data-t="${P.pass?.length?'premNotePass':'premNote'}"></span></p></section>
   <section class="band"><div class="wrap narrow"><div class="rhead"><h2 data-t="results"></h2></div><div class="rlist" id="res"></div></div></section>`;
   relabel();drawRes();
@@ -1367,10 +1394,11 @@ function drawRes(note){
    <div class="actions"><button class="btn" id="savedub">${ICON.save}<span>${P.dubId?T('saveAgain'):T('saveDub')}</span></button><button class="btn ghost" id="replay">${ICON.play}${T('replay')}</button><button class="btn ghost" id="wav">${ICON.dl}${T('wav')}</button><button class="btn ghost" id="backStudio">${ICON.mic}${T('toStudioB')}</button><button class="btn ghost" id="toLib2">${T('toLib')}</button></div>${note||''}`;
 }
 async function exportWav(){
-  const from=Math.max(0,P.lines[0].s-1.5),to=P.lines[P.lines.length-1].e+1.2,sr=actx?actx.sampleRate:48000;
+  const from=Math.max(0,P.lines[0].s-1.5),to=Math.max(P.lines[P.lines.length-1].e+1.2,...P.lines.map((l,i)=>takeEnd(i,0))),sr=actx?actx.sampleRate:48000;
   drawRes(`<p class="dl" role="status">${T('wavMaking')}</p>`);
   const oc=new OfflineAudioContext(1,Math.ceil((to-from)*sr),sr);
-  P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const st=Math.max(l.s-.35,from),off=st-tk.at;if(off<0||off>=tk.buf.duration)return;const s=oc.createBufferSource();s.buffer=levelTake(tk,l,P.stem||null);s.connect(oc.destination);s.start(st-from,off,l.e+.75-st)});
+  const lim=limiter(oc);  // voices on top of each other must not crackle
+  P.lines.forEach((l,i)=>{const tk=P.takes[i];if(!tk)return;const {st,en}=span(tk,l),b=Math.max(st,from);if(en>b)voice(oc,levelTake(tk,l,P.stem||null),1,b-from,b-tk.at,en-b,lim,true)});
   const out=await oc.startRendering(),url=URL.createObjectURL(wavOf(out)),name='pinky-echo-'+P.title.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)+'.wav';
   drawRes(`<a class="dl" href="${url}" download="${esc(name)}">${T('wavDone')}</a>`);
   const a=$('.dl');try{a.click()}catch(e){}
